@@ -14,9 +14,16 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - name: Upgrade npm
+        run: npm install -g npm@11
+
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
       - name: Type checking
         run: npm run typecheck
       - name: Configuration unit tests
