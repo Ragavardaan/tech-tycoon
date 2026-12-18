@@ -1,10 +1,20 @@
 # Project status
 
-- Module 0: approved, except simplified/superseded business mechanics below.
-- Module 1: approved version 4.1; numeric balancing and remaining exact rules provisional.
-- Module 2: source prepared; awaiting successful GitHub Actions run and Vercel deployment.
-- Module 3 onward: not started.
+- Module 0: approved requirements.
+- Module 1: approved v4.1; numerical balance and exact formulas still subject to validation.
+- Module 2: user screenshots confirmed GitHub Actions success and deployed foundation screen at https://tech-tycoon-teal.vercel.app (configuration format only).
+- Module 3: source patch prepared; awaiting user-applied migration, SQL checks, cloud build and network health check. Not yet approved.
+- Module 4: Authentication and team accounts (next, after Module 3 approval).
+- Module 5: Business simulation engine.
+- Module 6: Team business actions and interfaces.
+- Module 7: Isometric city.
+- Module 8: Interactive company interiors.
+- Module 9: NPC advisor.
+- Module 10: Market engine.
+- Module 11: Multiplayer synchronization.
+- Module 12: Admin control panel.
+- Module 13: Evaluation and results.
+- Module 14: Visual polish.
+- Module 15: Full testing, deployment, rehearsals.
 
-## Locked gameplay decisions
-15 teams + 1 admin; 90-minute mains; independent private companies; INR virtual funds; initial 10 employees (production 5/sales 3/operations 2). Automatic batch production and sales; manual hiring, pricing, workstation/machinery improvements and three-level company expansion. All animations local. No cross-team status or leaderboard before publication.
-NPC optional randomized opportunities are only for one unlocked product at a time; either marketing (+25% demand for 4 min) or product research (10% less cost, 10% more demand, or 20% more batch capacity), no global boosts. Common randomized schedule/order, eligible products per level, max one active opportunity, no duplicate research, no penalty for decline, defer offers during market decision windows. Admin triggers 15 predefined market scenarios, one at a time, default response on 60-second deadline. Automatic scoring weights 50/25/15/10; final valuation/normalization and efficiency exact rules require validation. Loan rules: one ₹2 lakh loan if cash below ₹1 lakh; ₹2.2 lakh repayment; no new loan during final 5 minutes. All calculations server-side.
+Authoritative reference: GAME_SPECIFICATION.md and ARCHITECTURE.md; see TESTING_STATUS.md. Do not replace prior CI, lockfile or settings.
