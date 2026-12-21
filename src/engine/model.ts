@@ -9,7 +9,12 @@ export type PendingUpgrade = {kind:"company"|"machine"|"workstation";line:number
 export type Product = {id:string;name:string;unlockLevel:number;cost:number;price:number;batch:number;duration:number};
 export type Level = {level:number;name:string;cost:number;duration:number;employeeLimit:number;lines:number;warehouse:number};
 export type BusinessRules = {hireCost:number;salary:number;machineCosts:number[];workstationCosts:number[];equipmentSeconds:number[];loanAmount:number;loanRepayment:number;loanThreshold:number;loanCutoff:number};
+export type ResearchType="manufacturing_optimization"|"product_innovation"|"production_automation";
+export type AdvisorOffer={id:string;product:string;kind:"marketing"|"research";researchType:ResearchType|null;cost:number;offered:number;expires:number};
 export type EngineSnapshot = {
+  advisorOffer?:AdvisorOffer|null;
+  advisorMarketing?:{product:string;start:number;end:number}[];
+  advisorResearch?:{product:string;type:ResearchType}[];
   status: CompetitionState;
   elapsed: number;
   processedTick: number;
