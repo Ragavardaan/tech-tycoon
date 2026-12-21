@@ -32,3 +32,7 @@ Module 8 user screenshot confirms functioning city/HUD; user requested larger un
 
 ## Module 9 
 Schema 7 migration, rollback test, optional development rehearsal preparation/archive, and fullscreen advisor UI prepared. No user deployment/runtime verification yet; continue only after SQL PASS, GitHub CI, Vercel and browser checks.
+
+## Module 9 / Module 10 status update
+User screenshots confirmed Module 9 rollback PASS, CI success, and visual advisor and character/interior-label patches. User confirmed the last layout looks perfect. Real full-team endurance remains pending.
+Module 10 patch prepared with schema 8. Await migration, rollback check, GitHub CI, Vercel, browser rehearsal including timeout/default, private outcomes, scheduled production, pause/resume, advisor coexistence. Official competition start and final scoring still deferred to Modules 12–13. No deployment performed by assistant.

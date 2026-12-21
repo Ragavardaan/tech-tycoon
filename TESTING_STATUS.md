@@ -49,3 +49,6 @@ User screenshots confirm full-screen city and interior and five management drawe
 
 ## Module 9
 Static source review only. User to run schema 7 migration and rollback fixture test (shared random schedule, eligibility, ownership, exact retry, decline, expiry, marketing sales and manufacturing cost research effects, pause and dispatch gate). User to confirm GitHub CI and deployment, real offers/accept/decline/expiry, effects, refresh, pause/resume and no extra polling. Full multi-team performance and market integration remain pending; no SQL, app, builds or tests executed by assistant.
+
+## Module 10
+Prepared rollback SQL verification for catalogue/default constraints, privileges, shared clock, idempotent launch and choice, no overlap, team scope, manual gate, advisor deadline extension, scheduled manufacturing, administrator pause, frozen time, late rejection, conditional reward, paid expense, default/fallback and duplicate settlement ledger. Real resume, 15 simultaneous connections, all 15 templates, every eligibility metric, end-of-game boundary, network reconnection and actual performance still require user rehearsal. No database SQL, app, typecheck, build or runtime tests were executed by assistant; only source review and archive integrity verification.

@@ -51,3 +51,7 @@ Module 8 fullscreen patch: replaced fixed offsets and width cap with viewport la
 
 ## Module 9 — NPC Business Advisor
 Shared private opportunity schedule; optional marketing/research, secure accept/decline, costs and effect records, team-scoped snapshot, in-world advisor and drawer. No new dependencies, polling, client privileges or official competition control. Source/ZIP prepared only.
+
+## Module 10
+- Market catalogue, shared timer, role-scoped trigger and submit, defaults, settlement, pause/resume, advisor window protection, admin preview, immersive decision dialog and private result receipt.
+- Preserve Module 9 character, advisor dialogue and interior label patches. No changes to AdvisorPanel, InteriorScene, draw, or global game styles. Active snapshots 4s, idle 12s.
