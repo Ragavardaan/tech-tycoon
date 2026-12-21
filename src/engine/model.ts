@@ -3,13 +3,27 @@ export type EngineCompany = {
   id: string; slot: number; name: string | null; cash: number; profit: number;
   revenue: number; expenses: number; arrears: number; satisfaction: number; efficiency: number; level: number;
 };
+export type Department = "production" | "sales" | "operations";
+export type Line = {line:number;product:string|null;enabled:boolean;target:number;machineLevel:number;batchProduct:string|null;quantity:number|null;due:number|null};
+export type PendingUpgrade = {kind:"company"|"machine"|"workstation";line:number|null;department:Department|null;toLevel:number;due:number};
+export type Product = {id:string;name:string;unlockLevel:number;cost:number;price:number;batch:number;duration:number};
+export type Level = {level:number;name:string;cost:number;duration:number;employeeLimit:number;lines:number;warehouse:number};
+export type BusinessRules = {hireCost:number;salary:number;machineCosts:number[];workstationCosts:number[];equipmentSeconds:number[];loanAmount:number;loanRepayment:number;loanThreshold:number;loanCutoff:number};
 export type EngineSnapshot = {
   status: CompetitionState;
   elapsed: number;
   processedTick: number;
+  rehearsal?:boolean; schedulerActive?:boolean;
   companies: EngineCompany[];
   inventory?: {product:string;quantity:number;sold:number;pricing:string}[];
-  lines?: {line:number;product:string|null;enabled:boolean;quantity:number|null;due:number|null}[];
+  lines?: Line[];
+  workforce?: {department:Department;count:number}[];
+  workstations?: {department:Department;level:number}[];
+  upgrades?: PendingUpgrade[];
+  loan?: {principal:number;outstanding:number}|null;
+  products?: Product[];
+  levels?: Level[];
+  rules?:BusinessRules;
 };
 export function remainingTime(elapsed:number):string {
   const seconds=5400-Math.min(5400,Math.max(0,Math.floor(elapsed)));
