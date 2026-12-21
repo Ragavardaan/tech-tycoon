@@ -7,8 +7,8 @@
 - Module 4: User screenshots confirm database role/registration/reset checks, real team and admin login, company registration, roster synchronization, 7/7 browser access checks for tested roles. User moved to Module 5; cleanup and confirmation of remaining provisioning rows/session persistence/duplicate browser rejection should be recorded.
 - Module 5: User confirmed schema 5, full 180-tick rollback check, 30-second Cron successes, Cron deactivated, team snapshot correctly deployed. Admin snapshot and final CI result not separately shown.
 - Module 6: User verified rollback tests, live team actions, company expansion, administrator pause and archive. Fresh waiting session: 15 companies, zero registered, tick 0; Cron inactive. Full multiplayer/loan/resume and balance validation remain pending.
-- Module 7: Isometric city frontend patch prepared; user verification pending. Schema remains 6.
-- Module 8: Interactive company interiors.
+- Module 7: User confirmed interactive city works. User requested HUD panels inside environment. Schema remains 6.
+- Module 8: Game HUD and interactive interiors frontend patch prepared; user verification pending. No schema change.
 - Module 9: NPC advisor.
 - Module 10: Market engine.
 - Module 11: Multiplayer synchronization.

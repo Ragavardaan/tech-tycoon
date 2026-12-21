@@ -39,3 +39,7 @@
 - Added city/business navigation, mouse/touch pan, zoom, fit, focus, keyboard shortcuts, pause motion, fallback.
 - Shares current authorized snapshot; business panel mounted while map open. No additional polling or server calls.
 - No database migration, dependencies or changes to gameplay. User CI and deployment pending.
+
+
+## Module 8
+Module 8 — Interactive Company Interiors and HUD: replaces team dashboard presentation with company scene and embedded city; HUD, in-game management drawers, local illustrative workers/machines/warehouse, real line progress and level styling. Keeps single business command state, exact membership scope, no new polls/database/dependencies. CI and live verification pending.

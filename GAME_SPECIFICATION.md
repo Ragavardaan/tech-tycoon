@@ -57,3 +57,7 @@ The approved products, initial capital, company levels, loan limit and clock rem
 
 ## Module 7 city implementation
 Fictional technology district: 14 anonymous office buildings, park, roads and local traffic; one highlighted own HQ with distinct completed level 1/2/3 exterior. All teams see the same scenery; no opponent mapping, score or level inference. Pan/zoom and enter company are local navigation only, do not spend or advance time. Actual building entry currently routes to Module 6 dashboard; interactive department interiors are Module 8. The business rules above are unchanged.
+
+
+## Module 8
+Module 8 adds clickable production, sales, operations and warehouse rooms, fixed isometric cutaway interior; HUD inside both city and company view. Footer opens production, product price, workforce, workstation and finance/expansion/loan panels. Machines reflect installed lines and completed machine level; department equipment reflects workstation level; representative avatars/crates reflect snapshot counts. Actual batch progress derived from due tick and rounded duration, not animation. No gameplay values, rules or actions changed.

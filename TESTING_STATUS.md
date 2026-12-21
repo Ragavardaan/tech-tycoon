@@ -37,3 +37,7 @@ Optional short real browser rehearsal after installation validates actions, serv
 ## Module 7
 Module 6 user evidence confirms rollback action test, active rehearsal production/sales/workforce/equipment/company expansion, admin monitoring and pause, archival to fresh waiting state with 0 registered and 0 ticks. Full active 15-team run, live loans/resume and balance still pending.
 Module 7 source and geometry tests prepared; assistant has not executed application, TypeScript, tests, deployment or SQL. CI test covers deterministic scenery, unique lot positions, identity selection, projection/inverse, zoom and level roof hit targets. User browser checks required for actual rendering, gestures, accessibility, motion, fallback, completed HQ upgrades, request count, unchanged role gates and admin screen. See MODULE_07_SETUP.md. No new schema migration.
+
+
+## Module 8
+Module 7 user confirmed city works and requested in-viewport HUD. Module 8 frontend static source review and pure model test files prepared; assistant did not execute app, tests, builds, SQL or deployment. User to verify CI, HUD, room markers/drawers, all previous actions and role gates, city transition, responsive appearance, active level changes, pending retry across views, no extra network requests, full 15-player tests and rehearsals. See MODULE_08_SETUP.md. DB schema remains 6.
