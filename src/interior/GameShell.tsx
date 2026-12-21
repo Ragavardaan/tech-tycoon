@@ -11,6 +11,7 @@ import { InteriorScene } from "./InteriorScene";
 import { interiorData } from "./model";
 import type { ActionSection } from "./model";
 import "./game.css";
+import { MarketDecision, MarketReceipt } from "../market/MarketPanel";
 
 type Props={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;company:EngineCompany;failed:boolean;refreshing:boolean;onRefresh:()=>void;accountControls?:ReactNode};
 const navItems:{id:ActionSection;label:string;symbol:string}[]=[
@@ -45,7 +46,8 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const stale=failed||refreshing;
   const lag=lagTicks(snapshot.elapsed,snapshot.processedTick);
   const blocked=stale||lag>20;
-  const animate=motion&&!stale&&snapshot.status==="running";
+  const marketOpen=!!snapshot.marketEvent;
+  const animate=motion&&!stale&&(snapshot.status==="running"||snapshot.status==="market_event");
   const level=snapshot.levels?.find(l=>l.level===company.level);
   const staff=data.staff.production+data.staff.operations+data.staff.sales;
   const offerAvailable=!!snapshot.advisorOffer&&snapshot.advisorOffer.expires>snapshot.elapsed;
@@ -67,6 +69,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     mq.addEventListener("change",change);return()=>mq.removeEventListener("change",change);
   },[]);
   function open(next:ActionSection){
+    if(marketOpen)return;
     closeFrom.current=next;if(next!=="advisor")setView("interior");setSection(next);
   }
   function close(){
@@ -75,6 +78,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     if(closeFrom.current==="advisor")advisorButton.current?.focus();else button?.focus();
   }
   function switchView(){
+    if(marketOpen)return;
     setSection(null);setView(v=>v==="city"?"interior":"city");
   }
   return <section ref={shell} className="game-shell" data-motion={motion?"true":"false"} aria-label="Tech Tycoon company game">
@@ -97,15 +101,15 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
       </div>
     </header>
     <div className="game-workspace">
-      <div className="game-world">
+      <div className="game-world" inert={marketOpen}>
         {view==="city"?<CityPanel company={company} snapshot={snapshot} stale={stale} onEnter={()=>setView("interior")} embedded/>:
           <InteriorScene data={data} animate={animate} offerAvailable={offerAvailable} onOpen={open}/>}
       </div>
-    <div className="game-world-top">
+    <div className="game-world-top" inert={marketOpen}>
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
       <div className="game-world-tools">
       <button ref={advisorButton} type="button" data-panel="advisor" className={"game-mini advisor-shortcut"+(offerAvailable?" advisor-new":"")}
-        aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
+        disabled={marketOpen} aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
         <span aria-hidden="true">✦</span> {offerAvailable?"New advisor offer":"Advisor"}
       </button>
       {view==="interior"&&<button type="button" className="game-mini" aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{motion?"Pause motion":"Animate"}</button>}
@@ -113,7 +117,9 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     </div>
     {(failed||lag>1)&&<div role="status" className="game-warning">{failed?"Server connection unavailable. Showing last confirmed snapshot.":"Delayed simulation ticks; server is catching up."}</div>}
     {fullscreenError&&<div className="game-fullscreen-notice" role="status">{fullscreenError}<button type="button" className="game-mini" onClick={()=>setFullscreenError("")}>Dismiss</button></div>}
-    <BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked} onRefresh={onRefresh} section={section} onClose={close}/>
+    <div style={{display:"contents"}} inert={marketOpen}><BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked||marketOpen} onRefresh={onRefresh} section={section} onClose={close}/></div>
+    {snapshot.marketEvent?<MarketDecision key={snapshot.marketEvent.id} client={client} profile={profile} snapshot={snapshot} event={snapshot.marketEvent} failed={failed} onRefresh={onRefresh}/>:
+      snapshot.marketResult&&<MarketReceipt key={snapshot.marketResult.id} result={snapshot.marketResult}/>}
     </div>
     <footer className="game-bottom">
       <div className="game-indicators">
@@ -124,9 +130,9 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
         {data.pendingExpansion!==null&&<span>Expanding to <b>L{data.pendingExpansion}</b></span>}
       </div>
       <nav ref={nav} className="game-nav" aria-label="Company game actions">
-        {navItems.map(item=><button type="button" key={item.id} data-panel={item.id} aria-pressed={section===item.id} onClick={()=>section===item.id?close():open(item.id)}>
+        {navItems.map(item=><button type="button" key={item.id} data-panel={item.id} disabled={marketOpen} aria-pressed={section===item.id} onClick={()=>section===item.id?close():open(item.id)}>
           <span className="game-nav-icon" aria-hidden="true">{item.symbol}</span><span>{item.label}</span></button>)}
-        <button type="button" className="game-switch" aria-pressed={view==="city"} onClick={switchView}>
+        <button type="button" className="game-switch" disabled={marketOpen} aria-pressed={view==="city"} onClick={switchView}>
           <span className="game-nav-icon" aria-hidden="true">{view==="city"?"⌂":"▧"}</span><span>{view==="city"?"Enter HQ":"City map"}</span></button>
       </nav>
     </footer>
