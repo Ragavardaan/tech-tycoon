@@ -1,0 +1,77 @@
+/* Original local character sprite, with three expressions clipped through CSS.
+   No external network service or extra simulation requests. */
+.game-action-drawer.game-advisor-dialog{
+  inset:auto auto 14px 16px;
+  width:min(840px,calc(100% - 32px));
+  max-height:calc(100% - 28px);
+  margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;
+  overflow:visible;
+}
+.game-advisor-dialog .game-drawer-head{
+  align-self:flex-end;width:auto;max-width:100%;gap:18px;padding:5px 8px 5px 13px;
+  margin:0 0 6px;background:#143c3df5;border:1px solid #81b4a4;border-radius:11px;
+  box-shadow:0 4px 12px #112f3955;
+}
+.game-advisor-dialog .game-drawer-head h2{font-size:.95rem;margin:0;}
+.game-advisor-dialog .game-drawer-head .biz-chip{display:none}
+.game-advisor-dialog .game-drawer-head button{min-height:36px;min-width:36px;padding:5px}
+.game-advisor-dialog .game-drawer-content.biz-panel{
+  display:flex;flex-direction:column;gap:5px;padding:8px 8px 5px;
+  overflow:auto;min-height:0;overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+.game-advisor-dialog .game-drawer-content>section:not([hidden]){display:block}
+.game-advisor-dialog .biz-feedback:not(:empty){align-self:flex-end;width:min(100%,520px);flex:none}
+.mira-conversation{display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);gap:14px;align-items:end}
+.mira-character{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:end;min-width:0;filter:drop-shadow(0 5px 7px #152c2d70)}
+.mira-portrait{height:clamp(150px,30vh,310px);flex:none;max-width:100%;background-image:url("./advisor-character.webp");background-repeat:no-repeat;background-size:auto 100%;}
+.mira-friendly{aspect-ratio:560/887;background-position:left center}
+.mira-excited{aspect-ratio:710/887;background-position:52.63% center}
+.mira-concerned{aspect-ratio:520/887;background-position:right center}
+.mira-name{position:relative;margin-top:-8px;padding:8px 16px;min-width:130px;border-radius:10px;background:#164648;color:#fff;box-shadow:0 5px 10px #19343c44;border:1px solid #a1d2bf;text-align:center;display:grid;gap:1px}
+.mira-name strong{font-size:1.08rem;color:#ffe2a0}.mira-name span{font-size:.75rem;color:#e1f6e9}
+.mira-bubble{position:relative;isolation:isolate;min-width:0;padding:16px 18px;border:1px solid #c9b78b;border-radius:17px;background:#fff9e9;color:#1b393a;box-shadow:0 7px 22px #1638365c;display:grid;gap:10px;align-content:start}
+.mira-bubble:before{content:"";position:absolute;left:-10px;bottom:66px;width:18px;height:18px;transform:rotate(45deg);background:#fff9e9;border-left:1px solid #c9b78b;border-bottom:1px solid #c9b78b;z-index:-1}
+.game-advisor-dialog .mira-bubble h3{margin:0;color:#16454a;font-size:1.17rem;line-height:1.2;letter-spacing:-.015em}
+.game-advisor-dialog .mira-bubble p{margin:0;color:#29494a;line-height:1.45;font-size:.9rem}
+.mira-bubble small{font-size:.75rem;color:#526664;line-height:1.35}
+.mira-offer{padding:10px 12px;display:grid;gap:8px;border:1px solid #c6d7c6;border-radius:11px;background:#f0f5e8}
+.mira-offer-head,.mira-price{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:.84rem;font-weight:650}
+.mira-offer-head strong{color:#7a5220;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mira-offer progress{width:100%;height:7px;accent-color:#23886f}
+.mira-benefit{font-weight:800;color:#17694e;font-size:.97rem}
+.mira-price strong{color:#183c3d;font-size:1.04rem}
+.mira-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.game-advisor-dialog .mira-buttons button{flex:1 1 140px;font-size:.87rem;min-height:42px;padding:9px;margin:0}
+.game-advisor-dialog .mira-buttons .tt-primary{background:#216653;color:#fff8e9;border:1px solid #216653}
+.game-advisor-dialog .mira-buttons .tt-secondary{background:#fff9e9;color:#1e514a;border:1px solid #8ba99e}
+.game-advisor-dialog .mira-buttons button:disabled{opacity:.48;cursor:not-allowed}
+.game-advisor-dialog .mira-bubble .mira-warning{color:#804822;background:#ffeed3;border-radius:7px;padding:6px 8px;font-size:.8rem}
+.mira-effects{border-top:1px solid #d9d9bd;padding-top:8px;color:#254b44}
+.mira-effects summary{display:flex;align-items:center;gap:7px;font-size:.81rem;font-weight:750;cursor:pointer;list-style:none}
+.mira-effects summary::-webkit-details-marker{display:none}
+.mira-effects summary:before{content:"▸"}
+.mira-effects[open] summary:before{content:"▾"}
+.mira-effects summary span{margin-left:auto;border-radius:20px;background:#dce9d9;padding:2px 8px}
+.mira-effect-group{margin-top:8px}
+.mira-effect-group h4{margin:0 0 4px;font-size:.82rem;color:#16454a}
+.game-advisor-dialog .mira-effect-group p{font-size:.78rem;margin-bottom:4px}
+.game-advisor-dialog .mira-bubble button:focus-visible,.game-advisor-dialog .mira-bubble summary:focus-visible{outline:3px solid #26745d;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.game-shell[data-motion="true"] .mira-conversation{animation:mira-arrive .23s ease-out both}}
+@keyframes mira-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+  .game-action-drawer.game-advisor-dialog{left:5px;bottom:5px;width:calc(100% - 10px);max-height:calc(100% - 10px)}
+  .mira-conversation{grid-template-columns:minmax(76px,23%) minmax(0,1fr);gap:7px}
+  .mira-portrait{height:clamp(108px,19vw,170px)}
+  .mira-name{min-width:0;width:100%;padding:5px 4px}.mira-name strong{font-size:.86rem}.mira-name span{font-size:.59rem}
+  .mira-bubble{padding:10px;gap:7px;border-radius:12px}
+  .mira-bubble:before{left:-6px;width:11px;height:11px;bottom:38px}
+  .game-advisor-dialog .mira-bubble h3{font-size:.99rem}
+  .game-advisor-dialog .mira-bubble p{font-size:.79rem}
+  .mira-offer{padding:7px;gap:6px}.mira-benefit{font-size:.82rem}
+  .game-advisor-dialog .mira-buttons button{flex-basis:100%;min-height:39px;font-size:.78rem}
+}
+@media(max-height:620px) and (min-width:761px){
+  .mira-portrait{height:clamp(130px,29vh,205px)}
+  .mira-bubble{padding:10px 13px;gap:7px}
+}
