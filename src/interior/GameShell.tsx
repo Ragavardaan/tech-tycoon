@@ -11,7 +11,8 @@ import { InteriorScene } from "./InteriorScene";
 import { interiorData } from "./model";
 import type { ActionSection } from "./model";
 import "./game.css";
-import { MarketDecision, MarketReceipt } from "../market/MarketPanel";
+import { MarketDecision, MarketReceipt, MarketUnavailable, MarketIdle } from "../market/MarketPanel";
+import { isMarketEvent } from "../market/marketData";
 
 type Props={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;company:EngineCompany;failed:boolean;refreshing:boolean;onRefresh:()=>void;accountControls?:ReactNode};
 const navItems:{id:ActionSection;label:string;symbol:string}[]=[
@@ -26,6 +27,8 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const advisorButton=useRef<HTMLButtonElement>(null);
   const shell=useRef<HTMLElement>(null);
   const [fullscreen,setFullscreen]=useState(false);
+  const [marketIdle,setMarketIdle]=useState(false);
+  const [receiptView,setReceiptView]=useState(0);
   const [fullscreenError,setFullscreenError]=useState("");
   useEffect(()=>{
     const changed=()=>setFullscreen(document.fullscreenElement===shell.current);
@@ -46,7 +49,10 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const stale=failed||refreshing;
   const lag=lagTicks(snapshot.elapsed,snapshot.processedTick);
   const blocked=stale||lag>20;
-  const marketOpen=!!snapshot.marketEvent;
+  const event=isMarketEvent(snapshot.marketEvent)?snapshot.marketEvent:null;
+  // A missing announcement must not silently leave manual controls looking available.
+  const marketOpen=!!event||snapshot.status==="market_event";
+  useEffect(()=>{if(marketOpen){setSection(null);setMarketIdle(false);}else if(snapshot.marketResult)setMarketIdle(false);},[marketOpen,snapshot.marketResult?.id]);
   const animate=motion&&!stale&&(snapshot.status==="running"||snapshot.status==="market_event");
   const level=snapshot.levels?.find(l=>l.level===company.level);
   const staff=data.staff.production+data.staff.operations+data.staff.sales;
@@ -108,6 +114,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     <div className="game-world-top" inert={marketOpen}>
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
       <div className="game-world-tools">
+      <button type="button" className="game-mini market-shortcut" title="Market situations — Module 10.1" aria-label={snapshot.marketResult?"Market: review last result":"Market situations"} onClick={()=>{if(snapshot.marketResult)setReceiptView(v=>v+1);else setMarketIdle(v=>!v);}}>⚑ Market</button>
       <button ref={advisorButton} type="button" data-panel="advisor" className={"game-mini advisor-shortcut"+(offerAvailable?" advisor-new":"")}
         disabled={marketOpen} aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
         <span aria-hidden="true">✦</span> {offerAvailable?"New advisor offer":"Advisor"}
@@ -118,8 +125,10 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     {(failed||lag>1)&&<div role="status" className="game-warning">{failed?"Server connection unavailable. Showing last confirmed snapshot.":"Delayed simulation ticks; server is catching up."}</div>}
     {fullscreenError&&<div className="game-fullscreen-notice" role="status">{fullscreenError}<button type="button" className="game-mini" onClick={()=>setFullscreenError("")}>Dismiss</button></div>}
     <div style={{display:"contents"}} inert={marketOpen}><BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked||marketOpen} onRefresh={onRefresh} section={section} onClose={close}/></div>
-    {snapshot.marketEvent?<MarketDecision key={snapshot.marketEvent.id} client={client} profile={profile} snapshot={snapshot} event={snapshot.marketEvent} failed={failed} onRefresh={onRefresh}/>:
-      snapshot.marketResult&&<MarketReceipt key={snapshot.marketResult.id} result={snapshot.marketResult}/>}
+    {event?<MarketDecision key={event.id} client={client} profile={profile} snapshot={snapshot} event={event} company={company} failed={failed} onRefresh={onRefresh}/>:
+      marketOpen?<MarketUnavailable onRefresh={onRefresh} failed={failed}/>:
+      snapshot.marketResult?<MarketReceipt key={snapshot.marketResult.id+":"+receiptView} result={snapshot.marketResult}/>:
+      marketIdle?<MarketIdle onClose={()=>setMarketIdle(false)}/>:null}
     </div>
     <footer className="game-bottom">
       <div className="game-indicators">
