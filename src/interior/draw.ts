@@ -162,13 +162,15 @@ function machine(g:G,x:number,y:number,m:MachineView,t:number,live:boolean){
   }
   const light=iso(x+.97,y+.2,47);
   oval(g,light,4.8,4.8,m.upgrading?"#ffcd77":m.batch?(live&&Math.sin(t*3)>0)?"#caff8c":"#6cdda0":m.enabled?"#f3cf85":"#7b9090");
-  const label=iso(x+1.1,y+.8,60);
-  rounded(g,label.x-46,label.y-10,92,19,"#183744");
-  text(g,{x:label.x,y:label.y-1},"LINE "+m.line+" · L"+m.level,"#f2fff5",10);
-  const bar=iso(x+1.1,y+1.4,11);
-  rounded(g,bar.x-37,bar.y+3,74,5,"#324b54");
-  if(m.batch&&m.progress>0)rounded(g,bar.x-37,bar.y+3,Math.max(1,74*m.progress),5,"#76e6b0");
-  text(g,{x:bar.x,y:bar.y+17},m.upgrading?"UPGRADING":m.batch?Math.ceil(m.remaining??0)+"s":m.enabled?"READY":"STOPPED","#233e3d",9);
+  // Keep line information on the machine, away from the workers in front.
+  const label=iso(x+.67,y+.65,64);
+  rounded(g,label.x-39,label.y-15,78,29,"#183744");
+  text(g,{x:label.x,y:label.y-6},"LINE "+m.line+" · L"+m.level,"#f2fff5",9);
+  text(g,{x:label.x,y:label.y+5},m.upgrading?"UPGRADING":m.batch?Math.ceil(m.remaining??0)+"s":m.enabled?"READY":"STOPPED","#c0ebd9",8);
+  if(m.batch){
+    rounded(g,label.x-34,label.y+10,68,2,"#324b54");
+    if(m.progress>0)rounded(g,label.x-34,label.y+10,Math.max(1,68*m.progress),2,"#76e6b0");
+  }
 }
 function boxes(g:G,x:number,y:number,layers:number){
   for(let k=0;k<layers;k++)prism(g,x,y,.67,.63,11,gold,1+k*11);
@@ -176,8 +178,7 @@ function boxes(g:G,x:number,y:number,layers:number){
 type Item={depth:number;draw:()=>void};
 export function renderInterior(g:G,w:number,h:number,dpr:number,data:InteriorData,t:number,live:boolean){
   g.setTransform(dpr,0,0,dpr,0,0);
-  const grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,"#c6ddd3");grad.addColorStop(1,"#83a8aa");
-  g.fillStyle=grad;g.fillRect(0,0,w,h);
+  g.clearRect(0,0,w,h);
   const f=interiorFit(w,h);g.translate(f.x,f.y);g.scale(f.scale,f.scale);
   plane(g,.38,.52,13,10,-22,"#42646133");
   floor(g,data);

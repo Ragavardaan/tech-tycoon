@@ -1,8 +1,9 @@
 import { useEffect,useRef,useState } from "react";
 import type { MouseEvent } from "react";
-import { floorAt,isoInterior,ROOM_INFO,ADVISOR_POSITION,roomAt,toScreen } from "./model";
+import { floorAt,ROOM_INFO,roomAt } from "./model";
 import type { ActionSection,InteriorData } from "./model";
 import { renderInterior } from "./draw";
+import "./InteriorScene.css";
 
 type Props={data:InteriorData;animate:boolean;offerAvailable:boolean;onOpen:(section:ActionSection)=>void};
 export function InteriorScene({data,animate,offerAvailable,onOpen}:Props){
@@ -11,13 +12,12 @@ export function InteriorScene({data,animate,offerAvailable,onOpen}:Props){
   const latest=useRef({data,animate});
   const render=useRef<()=>void>(()=>{});
   const [available,setAvailable]=useState(true);
-  const [dimensions,setDimensions]=useState({w:0,h:0});
   useEffect(()=>{latest.current={data,animate};render.current();},[data,animate]);
   useEffect(()=>{
     const node=canvas.current,container=host.current;
     if(!node||!container)return;
     let ctx:CanvasRenderingContext2D|null;
-    try{ctx=node.getContext("2d",{alpha:false});}catch{ctx=null;}
+    try{ctx=node.getContext("2d",{alpha:true});}catch{ctx=null;}
     if(!ctx){setAvailable(false);return;}
     const g=ctx;let disposed=false,broken=false;
     function paint(){
@@ -34,7 +34,7 @@ export function InteriorScene({data,animate,offerAvailable,onOpen}:Props){
       const dpr=Math.min(1.5,window.devicePixelRatio||1);
       size.current={w,h,dpr};
       node.width=Math.round(w*dpr);node.height=Math.round(h*dpr);
-      setDimensions(old=>old.w===w&&old.h===h?old:{w,h});paint();
+      paint();
     }
     const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;
     observer?.observe(container);window.addEventListener("resize",resize);resize();
@@ -60,25 +60,27 @@ export function InteriorScene({data,animate,offerAvailable,onOpen}:Props){
     const section=roomAt(floorAt({x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height},w,h));
     if(section)onOpen(section);
   }
-  return <div ref={host} className="interior-scene" aria-label="Company interior">
-    <canvas ref={canvas} className="interior-canvas" hidden={!available} onClick={clickFloor} aria-label="Isometric company floor: sales, operations, production and warehouse. Use the labelled department buttons to manage your company."/>
-    {!available&&<div className="interior-fallback" role="status">Interior graphics are unavailable. Use the department buttons below; all business actions remain available.</div>}
-    {available&&dimensions.w>0&&(()=>{
-      const pos=toScreen(isoInterior(ADVISOR_POSITION.x,ADVISOR_POSITION.y,ADVISOR_POSITION.z),dimensions.w,dimensions.h);
-      return <button type="button" className={"room-marker marker-advisor"+(offerAvailable?" advisor-new":"")}
-        style={{left:pos.x,top:pos.y}} onClick={()=>onOpen("advisor")}
-        aria-label={offerAvailable?"Business advisor, new opportunity":"Open business advisor"}>
-        <span className="room-dot"/><span><strong>Advisor</strong><small>{offerAvailable?"New opportunity":"Business advice"}</small></span><span className="room-arrow" aria-hidden="true">›</span>
-      </button>;
-    })()}
-    {available&&dimensions.w>0&&ROOM_INFO.map(room=>{
-      const p=toScreen(isoInterior(room.anchor.x,room.anchor.y,room.anchor.z),dimensions.w,dimensions.h);
-      const detail=room.id==="warehouse"?data.committed+" / "+data.capacity+" spaces":room.id==="production"?data.machines.filter(m=>m.batch).length+" / "+data.machines.length+" batches · L"+data.stations.production:data.staff[room.id]+" staff · L"+data.stations[room.id];
-      return <button key={room.id} type="button" className={"room-marker marker-"+room.id}
-        style={{left:p.x,top:p.y}} onClick={()=>onOpen(room.section)}
-        aria-label={room.label+" — "+detail+". Open management."}>
-        <span className="room-dot"/><span><strong>{room.label}</strong><small>{detail}</small></span><span className="room-arrow" aria-hidden="true">›</span>
-      </button>;
-    })}
+  function renderRoom(room:typeof ROOM_INFO[number]){
+    const detail=room.id==="warehouse"?data.committed+" / "+data.capacity+" spaces":room.id==="production"?data.machines.filter(m=>m.batch).length+" / "+data.machines.length+" batches · L"+data.stations.production:data.staff[room.id]+" staff · L"+data.stations[room.id];
+    return <button key={room.id} type="button" className={"room-marker marker-"+room.id}
+      onClick={()=>onOpen(room.section)} aria-label={room.label+" — "+detail+". Open management."}>
+      <span className="room-dot"/><span className="room-marker-copy"><strong>{room.label}</strong><small>{detail}</small></span><span className="room-arrow" aria-hidden="true">›</span>
+    </button>;
+  }
+  return <div className="interior-scene interior-with-docks" aria-label="Company interior">
+    <div ref={host} className="interior-render-area">
+      <canvas ref={canvas} className="interior-canvas" hidden={!available} onClick={clickFloor} aria-label="Isometric company floor: sales, operations, production and warehouse. Use the labelled department buttons to manage your company."/>
+      {!available&&<div className="interior-fallback" role="status">Interior graphics are unavailable. Use the department buttons; all business actions remain available.</div>}
+    </div>
+    <div className="interior-room-dock dock-left" aria-label="Office departments" role="group">
+      {ROOM_INFO.filter(room=>room.id==="sales"||room.id==="operations").map(renderRoom)}
+      <button type="button" className={"room-marker marker-advisor"+(offerAvailable?" advisor-new":"")}
+        onClick={()=>onOpen("advisor")} aria-label={offerAvailable?"Business advisor, new opportunity":"Open business advisor"}>
+        <span className="room-dot"/><span className="room-marker-copy"><strong>Advisor</strong><small>{offerAvailable?"New opportunity":"Business advice"}</small></span><span className="room-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div className="interior-room-dock dock-right" aria-label="Factory departments" role="group">
+      {ROOM_INFO.filter(room=>room.id==="production"||room.id==="warehouse").map(renderRoom)}
+    </div>
   </div>;
 }

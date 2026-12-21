@@ -1,0 +1,74 @@
+/* Separate clickable department labels from the rendered NPCs.
+   Grid tracks reserve real space, so the labels cannot cover the floor. */
+.interior-scene.interior-with-docks {
+  display: grid;
+  grid-template-columns: clamp(116px, 10%, 154px) minmax(0, 1fr) clamp(116px, 10%, 154px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #c6ddd3, #83a8aa);
+}
+.interior-with-docks .interior-render-area {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.interior-with-docks .interior-room-dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 50px;
+  padding-bottom: 12px;
+  grid-row: 1;
+  box-sizing: border-box;
+}
+.interior-with-docks .dock-left { grid-column: 1; }
+.interior-with-docks .dock-right { grid-column: 3; }
+.interior-with-docks .room-marker {
+  position: relative;
+  inset: auto;
+  transform: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+.interior-with-docks .room-marker-copy { min-width: 0; flex: 1; }
+.interior-with-docks .room-marker strong { font-size: .84rem; white-space: normal; }
+.interior-with-docks .room-marker small {
+  display: block;
+  white-space: normal;
+  font-size: .68rem;
+  line-height: 1.25;
+}
+.interior-with-docks .room-arrow { display: none; }
+.interior-with-docks .room-dot { width: 8px; height: 8px; }
+@media (max-width: 760px) {
+  .interior-scene.interior-with-docks {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 5px;
+    padding: 0 7px 7px;
+  }
+  .interior-with-docks .interior-render-area { grid-column: 1; grid-row: 1; }
+  .interior-with-docks .interior-room-dock {
+    display: grid;
+    grid-column: 1;
+    padding: 0;
+    gap: 5px;
+  }
+  .interior-with-docks .dock-left { grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .interior-with-docks .dock-right { grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .interior-with-docks .room-marker { min-height: 42px; padding: 6px; }
+  .interior-with-docks .room-marker strong { font-size: .76rem; }
+  .interior-with-docks .room-marker small { font-size: .63rem; }
+}
