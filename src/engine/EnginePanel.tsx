@@ -8,6 +8,7 @@ import type { EngineSnapshot } from "./model";
 import "./engine.css";
 import { RehearsalControl } from "../business/BusinessPanel";
 import { GameShell } from "../interior/GameShell";
+import { isMarketEvent,recoverMarketEvent } from "../market/marketData";
 import { MarketAdmin } from "../market/MarketPanel";
 import { ownCompany } from "../city/model";
 
@@ -38,6 +39,12 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
         if(!active)return;
         if(error||!data)throw new Error("Snapshot unavailable");
         const fresh=data as EngineSnapshot;
+        // No extra requests during healthy polling; recovery only on malformed/missing active market.
+        if(!admin&&profile.membership.company_id&&fresh.status==="market_event"&&!isMarketEvent(fresh.marketEvent)){
+          try{fresh.marketEvent=await recoverMarketEvent(client,sessionId,profile.membership.company_id,request.signal);}
+          catch{fresh.marketEvent=null;}
+        }
+        if(!active)return;
         setSnapshot(fresh);
         period=fresh.status==="running"||fresh.status==="market_event"||fresh.marketEvent?4000:12000;
         setFailed(false);
@@ -54,7 +61,7 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
     const focus=()=>{if(busy)return;if(next!==undefined)window.clearTimeout(next);void load();};
     window.addEventListener("focus",focus);
     return ()=>{active=false;controller?.abort();if(next!==undefined)window.clearTimeout(next);window.removeEventListener("focus",focus);};
-  },[client,sessionId,refresh]);
+  },[client,sessionId,refresh,admin,profile.membership.company_id]);
   // Team game and admin dashboard share the same single authoritative snapshot loader.
   if(!admin&&snapshot&&owned)return <GameShell client={client} profile={profile} snapshot={snapshot}
     company={owned} failed={failed} refreshing={refreshing} onRefresh={reload} accountControls={accountControls}/>;
