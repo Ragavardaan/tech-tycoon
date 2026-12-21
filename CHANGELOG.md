@@ -1,6 +1,6 @@
 # Changelog
 
-## Module 4 — accounts and waiting room (prepared, pending user verification)
+## Module 4 — accounts and waiting room (deployed; core checks observed)
 - Dashboard-only 16-account provisioning template; seeds identical company state and opening ledger.
 - Fixed username/password sign-in via internal Auth emails, persistent session, role-derived hash routing, read-only waiting rooms and logout.
 - SQL isolation and publication rollback checks, provisioning checks, real browser access diagnostic and routing tests.
@@ -21,4 +21,10 @@
 - Fixed usernames team01–team15 and admin; preassigned unique passwords, private credential list never committed. No signup. Supabase email identifiers are internal only.
 - Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
 - Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
-- Schema 4 migration and reset/registration rollback tests awaiting execution by user. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
+- Schema 4 migration and reset/registration rollback tests passed in user screenshots. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
+
+## Module 5 — simulation engine (prepared, pending user verification)
+- Schema 5: server clock, bounded deterministic tick processor, private ledger helper, upgrades completion, manufacturing, inventory, sales, monthly expenses/arrears and proposed efficiency/satisfaction.
+- Admin-only start/pause/resume RPC with retry receipts; member-only snapshot RPC. Read-only engine diagnostics in team/admin views.
+- Separate 30-second Supabase Cron setup and scheduler history check. Rollback simulation tests exercise full 180 ticks, not actual live competition.
+- No new dependencies, CI changes, credential files, client write grants or final scoring. Do not run the real competition yet.
