@@ -4,8 +4,8 @@
 - Module 1: approved v4.1; numerical balance and exact formulas still subject to validation.
 - Module 2: user screenshots confirmed GitHub Actions success and deployed foundation screen at https://tech-tycoon-teal.vercel.app (configuration format only).
 - Module 3: user verified migration, 15/15 SQL checks, browser role checks, GitHub Actions, deployment and Connected · Schema 3. Complete.
-- Module 4: Authentication and team accounts prepared; awaiting account creation, provisioning, RLS checks, CI and real browser login verification.
-- Module 5: Business simulation engine.
+- Module 4: User screenshots confirm database role/registration/reset checks, real team and admin login, company registration, roster synchronization, 7/7 browser access checks for tested roles. User moved to Module 5; cleanup and confirmation of remaining provisioning rows/session persistence/duplicate browser rejection should be recorded.
+- Module 5: Business simulation engine prepared; migration, rollback test, Cron verification, cloud CI and live snapshot pending user execution.
 - Module 6: Team business actions and interfaces.
 - Module 7: Isometric city.
 - Module 8: Interactive company interiors.
@@ -23,4 +23,4 @@ Authoritative reference: GAME_SPECIFICATION.md and ARCHITECTURE.md; see TESTING_
 - Fixed usernames team01–team15 and admin; preassigned unique passwords, private credential list never committed. No signup. Supabase email identifiers are internal only.
 - Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
 - Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
-- Schema 4 migration and reset/registration rollback tests awaiting execution by user. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
+- Schema 4 migration and reset/registration rollback tests passed in user screenshots. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
