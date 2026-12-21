@@ -41,3 +41,7 @@ Module 7 source and geometry tests prepared; assistant has not executed applicat
 
 ## Module 8
 Module 7 user confirmed city works and requested in-viewport HUD. Module 8 frontend static source review and pure model test files prepared; assistant did not execute app, tests, builds, SQL or deployment. User to verify CI, HUD, room markers/drawers, all previous actions and role gates, city transition, responsive appearance, active level changes, pending retry across views, no extra network requests, full 15-player tests and rehearsals. See MODULE_08_SETUP.md. DB schema remains 6.
+
+
+## Module 8 fullscreen revision
+Module 8 fullscreen patch static source/ZIP review only. User CI and browser checks pending, including HUD fit, projection interaction, full screen, account menu, responsive layout and unchanged admin/auth/role gates.

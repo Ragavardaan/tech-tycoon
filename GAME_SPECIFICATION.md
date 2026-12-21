@@ -61,3 +61,7 @@ Fictional technology district: 14 anonymous office buildings, park, roads and lo
 
 ## Module 8
 Module 8 adds clickable production, sales, operations and warehouse rooms, fixed isometric cutaway interior; HUD inside both city and company view. Footer opens production, product price, workforce, workstation and finance/expansion/loan panels. Machines reflect installed lines and completed machine level; department equipment reflects workstation level; representative avatars/crates reflect snapshot counts. Actual batch progress derived from due tick and rounded duration, not animation. No gameplay values, rules or actions changed.
+
+
+## Module 8 fullscreen revision
+Module 8 visual revision: registered participant game fills available browser screen; optional native fullscreen, accessible account menu and larger controls. Original rules, actions, anonymous city and server authority unchanged.

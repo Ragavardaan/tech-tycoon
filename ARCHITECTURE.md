@@ -63,3 +63,7 @@ Canvas 2D geometry (src/city), no new dependencies or network calls. Shared Engi
 
 ## Module 8
 Module 8: EnginePanel retains its existing 12-second authorized snapshot and renders GameShell only for exact team membership company. Admin dashboard unchanged. Original local cutaway Canvas interior, HUD top/bottom within game frame, city embedded, section management drawer. Single persistent BusinessPanel/useCommand instance across city/interior and drawer switches; hidden sections remain mounted. Feedback/retry shown on active drawer or toast. All actual actions, server permissions, RPCs, database locks and gates unchanged. Canvas local 12fps cap, reduced motion, paused/stale/hidden stops and disposal; geometry and snapshot progress pure tests. No additional network requests or schema. Room inventory/employee icons representative; exact HUD numbers from snapshot. Module 11 still handles broader sync tuning.
+
+
+## Module 8 fullscreen revision
+Module 8 layout revision: registered team viewport grid with dynamic HUD and footer rows, local fullscreen API, in-game account controls, larger fitted camera and drawer. No backend changes; profile loading and snapshot polling unchanged.

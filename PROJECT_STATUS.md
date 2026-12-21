@@ -24,3 +24,7 @@ Authoritative reference: GAME_SPECIFICATION.md and ARCHITECTURE.md; see TESTING_
 - Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
 - Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
 - Schema 4 migration and reset/registration rollback tests passed in user screenshots. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
+
+
+## Module 8 fullscreen revision
+Module 8 user screenshot confirms functioning city/HUD; user requested larger uncluttered viewport. Fullscreen/accessibility patch prepared, verification pending.

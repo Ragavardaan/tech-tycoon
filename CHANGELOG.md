@@ -43,3 +43,7 @@
 
 ## Module 8
 Module 8 — Interactive Company Interiors and HUD: replaces team dashboard presentation with company scene and embedded city; HUD, in-game management drawers, local illustrative workers/machines/warehouse, real line progress and level styling. Keeps single business command state, exact membership scope, no new polls/database/dependencies. CI and live verification pending.
+
+
+## Module 8 fullscreen revision
+Module 8 fullscreen patch: replaced fixed offsets and width cap with viewport layout, enlarged views and controls, added optional native fullscreen, moved account access actions into HUD, wider multi-column management drawers.
