@@ -3,8 +3,8 @@
 - Module 0: approved requirements.
 - Module 1: approved v4.1; numerical balance and exact formulas still subject to validation.
 - Module 2: user screenshots confirmed GitHub Actions success and deployed foundation screen at https://tech-tycoon-teal.vercel.app (configuration format only).
-- Module 3: source patch prepared; awaiting user-applied migration, SQL checks, cloud build and network health check. Not yet approved.
-- Module 4: Authentication and team accounts (next, after Module 3 approval).
+- Module 3: user verified migration, 15/15 SQL checks, browser role checks, GitHub Actions, deployment and Connected · Schema 3. Complete.
+- Module 4: Authentication and team accounts prepared; awaiting account creation, provisioning, RLS checks, CI and real browser login verification.
 - Module 5: Business simulation engine.
 - Module 6: Team business actions and interfaces.
 - Module 7: Isometric city.
@@ -18,3 +18,9 @@
 - Module 15: Full testing, deployment, rehearsals.
 
 Authoritative reference: GAME_SPECIFICATION.md and ARCHITECTURE.md; see TESTING_STATUS.md. Do not replace prior CI, lockfile or settings.
+
+## Module 4 revised requirements (user approved)
+- Fixed usernames team01–team15 and admin; preassigned unique passwords, private credential list never committed. No signup. Supabase email identifiers are internal only.
+- Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
+- Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
+- Schema 4 migration and reset/registration rollback tests awaiting execution by user. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
