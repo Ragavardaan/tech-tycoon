@@ -9,7 +9,7 @@
 - Module 6: User verified rollback tests, live team actions, company expansion, administrator pause and archive. Fresh waiting session: 15 companies, zero registered, tick 0; Cron inactive. Full multiplayer/loan/resume and balance validation remain pending.
 - Module 7: User confirmed interactive city works. User requested HUD panels inside environment. Schema remains 6.
 - Module 8: Game HUD and interactive interiors frontend patch prepared; user verification pending. No schema change.
-- Module 9: NPC advisor.
+- Module 9: NPC advisor patch prepared (schema 7); user verification pending.
 - Module 10: Market engine.
 - Module 11: Multiplayer synchronization.
 - Module 12: Admin control panel.
@@ -27,4 +27,8 @@ Authoritative reference: GAME_SPECIFICATION.md and ARCHITECTURE.md; see TESTING_
 
 
 ## Module 8 fullscreen revision
-Module 8 user screenshot confirms functioning city/HUD; user requested larger uncluttered viewport. Fullscreen/accessibility patch prepared, verification pending.
+Module 8 user screenshot confirms functioning city/HUD; user requested larger uncluttered viewport. Fullscreen/accessibility patch visually confirmed by user screenshots (city, interior and five management panels). Live actions and small-display checks remain pending.
+
+
+## Module 9 
+Schema 7 migration, rollback test, optional development rehearsal preparation/archive, and fullscreen advisor UI prepared. No user deployment/runtime verification yet; continue only after SQL PASS, GitHub CI, Vercel and browser checks.

@@ -65,3 +65,8 @@ Module 8 adds clickable production, sales, operations and warehouse rooms, fixed
 
 ## Module 8 fullscreen revision
 Module 8 visual revision: registered participant game fills available browser screen; optional native fullscreen, accessible account menu and larger controls. Original rules, actions, anonymous city and server authority unchanged.
+
+
+## Module 9 implementation
+- Advisor inside the HQ plus persistent in-game shortcut; optional offers, no forced panel or employee cost. Server chooses one shared 30-second-aligned random interval (360–480 seconds), marketing/research (equal chance), research subtype (equal chance) and randomized full product order. Each registered company receives the first unlocked eligible product; completed research type/product combinations excluded. One offer maximum, 120 simulation seconds, decline or ignore free. No offer with less than 120 seconds remaining. No new offers during market decisions or historical catch-up; next interval measured from dispatch. Existing offers use normal simulation-time expiry, frozen on admin pause; market actions blocked. Review pending-offer timing when implementing Module 10.
+- Marketing begins on next 30-second economic tick and lasts 8 ticks (240 simulated seconds); no guarantee of sales. Research activates immediately for future eligible engine operations; no retroactive effect on prepaid batches. Both charged once to cash and expense; insufficient cash or unpaid operating bills block acceptance. Existing engine applies the approved multipliers.

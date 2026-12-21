@@ -47,3 +47,7 @@ Module 8 — Interactive Company Interiors and HUD: replaces team dashboard pres
 
 ## Module 8 fullscreen revision
 Module 8 fullscreen patch: replaced fixed offsets and width cap with viewport layout, enlarged views and controls, added optional native fullscreen, moved account access actions into HUD, wider multi-column management drawers.
+
+
+## Module 9 — NPC Business Advisor
+Shared private opportunity schedule; optional marketing/research, secure accept/decline, costs and effect records, team-scoped snapshot, in-world advisor and drawer. No new dependencies, polling, client privileges or official competition control. Source/ZIP prepared only.

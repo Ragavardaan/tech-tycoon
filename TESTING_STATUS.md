@@ -44,4 +44,8 @@ Module 7 user confirmed city works and requested in-viewport HUD. Module 8 front
 
 
 ## Module 8 fullscreen revision
-Module 8 fullscreen patch static source/ZIP review only. User CI and browser checks pending, including HUD fit, projection interaction, full screen, account menu, responsive layout and unchanged admin/auth/role gates.
+User screenshots confirm full-screen city and interior and five management drawers in a waiting session. Live actions and smaller display checks remain pending.
+
+
+## Module 9
+Static source review only. User to run schema 7 migration and rollback fixture test (shared random schedule, eligibility, ownership, exact retry, decline, expiry, marketing sales and manufacturing cost research effects, pause and dispatch gate). User to confirm GitHub CI and deployment, real offers/accept/decline/expiry, effects, refresh, pause/resume and no extra polling. Full multi-team performance and market integration remain pending; no SQL, app, builds or tests executed by assistant.

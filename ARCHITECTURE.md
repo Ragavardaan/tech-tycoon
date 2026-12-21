@@ -67,3 +67,7 @@ Module 8: EnginePanel retains its existing 12-second authorized snapshot and ren
 
 ## Module 8 fullscreen revision
 Module 8 layout revision: registered team viewport grid with dynamic HUD and footer rows, local fullscreen API, in-game account controls, larger fitted camera and drawer. No backend changes; profile loading and snapshot polling unchanged.
+
+
+## Module 9 
+Schema 7 adds private schedule dispatch marker. The existing session-locked engine advance calls npc_tick; expires offers and dispatches at the current running tick only. All teams share a hidden schedule/order; no direct client writes, future schedule remains private. Existing security-definer business action RPC handles accept/decline with ownership, expiry, affordability and request receipt. Existing scoped snapshot adds only own pending offer, marketing campaigns and completed research. UI reuses the same useCommand instance and 12s snapshot; NPC drawing is local, no new intervals or network reads. Module 10 must preserve dispatch gating and resolve its deadline before continuing economic ticks.
