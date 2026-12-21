@@ -5,8 +5,8 @@
 - Module 2: user screenshots confirmed GitHub Actions success and deployed foundation screen at https://tech-tycoon-teal.vercel.app (configuration format only).
 - Module 3: user verified migration, 15/15 SQL checks, browser role checks, GitHub Actions, deployment and Connected · Schema 3. Complete.
 - Module 4: User screenshots confirm database role/registration/reset checks, real team and admin login, company registration, roster synchronization, 7/7 browser access checks for tested roles. User moved to Module 5; cleanup and confirmation of remaining provisioning rows/session persistence/duplicate browser rejection should be recorded.
-- Module 5: Business simulation engine prepared; migration, rollback test, Cron verification, cloud CI and live snapshot pending user execution.
-- Module 6: Team business actions and interfaces.
+- Module 5: User confirmed schema 5, full 180-tick rollback check, 30-second Cron successes, Cron deactivated, team snapshot correctly deployed. Admin snapshot and final CI result not separately shown.
+- Module 6: Team actions, business interface and restricted development rehearsal prepared. User migration/test/deployment/rehearsal verification pending.
 - Module 7: Isometric city.
 - Module 8: Interactive company interiors.
 - Module 9: NPC advisor.
