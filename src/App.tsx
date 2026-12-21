@@ -15,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 9 · BUSINESS ADVISOR</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 10 · MARKET SITUATIONS</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
@@ -198,8 +198,15 @@ function AccountApp({client}:{client:SupabaseClient}) {
         const result=await client.from("tt_sessions").select("id,status")
           .order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1).abortSignal(controller.signal);
         const newest=result.data?.[0];
-        if(active && !result.error && newest && (newest.id!==current.id || newest.status!==current.status))
-          setAttempt(n=>n+1);
+        if(active && !result.error && newest){
+          if(newest.id!==current.id)setAttempt(n=>n+1);
+          else if(newest.status!==current.status){
+            const status=newest.status as Profile["competition"]["status"];
+            // Same-session status changes must not remount the game or interrupt fullscreen.
+            setAccess(prev=>prev?.state==="ready"&&prev.profile.competition.id===current.id
+              ?{...prev,profile:{...prev.profile,competition:{...prev.profile.competition,status}}}:prev);
+          }
+        }
       }catch{ /* Network recovery: try on next poll or manual refresh. */ }
       finally{busy=false;}
     };
