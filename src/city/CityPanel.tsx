@@ -7,8 +7,8 @@ import type { Camera,Point } from "./model";
 import { drawCity } from "./draw";
 import "./city.css";
 
-type Props={company:EngineCompany;snapshot:EngineSnapshot;stale:boolean;onEnter:()=>void};
-export function CityPanel({company,snapshot,stale,onEnter}:Props){
+type Props={company:EngineCompany;snapshot:EngineSnapshot;stale:boolean;onEnter:()=>void;embedded?:boolean};
+export function CityPanel({company,snapshot,stale,onEnter,embedded=false}:Props){
   const canvas=useRef<HTMLCanvasElement>(null);
   const host=useRef<HTMLDivElement>(null);
   const size=useRef({w:0,h:0,dpr:1});
@@ -135,11 +135,11 @@ export function CityPanel({company,snapshot,stale,onEnter}:Props){
     }
     e.preventDefault();
   }
-  return <section className="city-panel" aria-label="Tech Tycoon city">
-    <div className="city-heading">
+  return <section className={embedded?"city-panel city-embedded":"city-panel"} aria-label="Tech Tycoon city">
+    {!embedded&&<div className="city-heading">
       <div><h2>Technology district</h2><p>Explore the city or enter your headquarters.</p></div>
       <span className="city-chip">Level {level} · {LEVEL_LABELS[level]}</span>
-    </div>
+    </div>}
     <div className="city-stage" ref={host} hidden={!available}>
       <canvas ref={canvas} className={dragging?"city-canvas city-dragging":"city-canvas"} tabIndex={0}
         aria-label="Isometric city. Arrow keys pan, plus and minus zoom, Home fits the city, Enter opens your company."
@@ -153,18 +153,19 @@ export function CityPanel({company,snapshot,stale,onEnter}:Props){
         <button type="button" title="Zoom out" aria-label="Zoom out" disabled={zoom<=80} onClick={()=>changeZoom(.8)}>−</button>
         <button type="button" onClick={()=>apply({...DEFAULT_CAMERA})}>Fit city</button>
         <button type="button" onClick={recenter}>Find HQ</button>
+        {embedded&&<button type="button" aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{motion?"Pause traffic":"Animate"}</button>}
       </div>
     </div>
     {!available&&<p role="status" className="city-fallback">City graphics are unavailable on this browser. Your company and business controls still work.</p>}
-    <div className="city-card">
+    {!embedded&&<div className="city-card">
       <div className="city-hq-icon" aria-hidden="true"><span/><span/><span/></div>
       <div className="city-company"><span>Your headquarters</span><h3>{company.name??"Unnamed company"}</h3>
         <p>{formatMoney(company.cash)} cash · {LEVEL_LABELS[level]}{stale?" · last known snapshot":""}</p>
         {upgrade&&<p>Expansion to level {upgrade.toLevel} in progress · {Math.max(0,upgrade.due-snapshot.elapsed)}s remaining (server snapshot)</p>}
       </div>
       <button className="tt-primary city-enter" type="button" onClick={onEnter}>Enter company <span aria-hidden="true">→</span></button>
-    </div>
-    {available&&<div className="city-foot"><span>Drag to explore · click your headquarters to enter. Other buildings are fictional scenery.</span>
+    </div>}
+    {available&&!embedded&&<div className="city-foot"><span>Drag to explore · click your headquarters to enter. Other buildings are fictional scenery.</span>
       <button type="button" aria-pressed={motion} className="tt-secondary" onClick={()=>setMotion(v=>!v)}>{motion?"Pause traffic":"Animate traffic"}</button></div>}
   </section>;
 }
