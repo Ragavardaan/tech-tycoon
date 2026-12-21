@@ -1,6 +1,12 @@
 # Changelog
 
-## Module 3 — database foundation (prepared, pending verification)
+## Module 4 — accounts and waiting room (prepared, pending user verification)
+- Dashboard-only 16-account provisioning template; seeds identical company state and opening ledger.
+- Fixed username/password sign-in via internal Auth emails, persistent session, role-derived hash routing, read-only waiting rooms and logout.
+- SQL isolation and publication rollback checks, provisioning checks, real browser access diagnostic and routing tests.
+- No new dependencies; schema revision adds guarded naming and reset RPCs.
+
+## Module 3 — database foundation (user verified)
 - Added atomic schema migration for 21 API tables, 7 internal tables, constraints, indexes and reference data.
 - Added explicit read grants, RLS policies and private authorization helpers, with no client writes.
 - Added a schema version health RPC and a minimal live connection check to App.tsx.
@@ -10,3 +16,9 @@
 ## Module 2 — initialization (user verified)
 - Vite/React/TypeScript/Phaser/Supabase dependencies, reference game config, setup UI and CI.
 - GitHub Actions npm 10 dependency resolution failure addressed by npm 11 upgrade. User successfully ran the cloud checks and deployed to Vercel.
+
+## Module 4 revised requirements (user approved)
+- Fixed usernames team01–team15 and admin; preassigned unique passwords, private credential list never committed. No signup. Supabase email identifiers are internal only.
+- Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
+- Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
+- Schema 4 migration and reset/registration rollback tests awaiting execution by user. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
