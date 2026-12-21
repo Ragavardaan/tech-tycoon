@@ -15,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 7 · INTERACTIVE CITY</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 8 · COMPANY INTERIORS</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
@@ -123,8 +123,8 @@ function WaitingRoom({client,profile,onLogout,onReload,logoutBusy,logoutError}:{
   const admin=profile.membership.role==="admin";
   const company=admin?null:profile.companies[0];
   return <div className="tt-room">
-    <section className="tt-room-top">
-      <div><p className="eyebrow">{admin?"ADMINISTRATOR":"TEAM ACCOUNT"}</p><h1>{admin?"Competition control":company?.name??"Company registration"}</h1><p>{profile.competition.name} · {profile.competition.status.replaceAll("_"," ")}</p></div>
+    <section className={admin||!company?.name?"tt-room-top":"tt-room-top tt-room-compact"}>
+      {(admin||!company?.name)&&<div><p className="eyebrow">{admin?"ADMINISTRATOR":"TEAM ACCOUNT"}</p><h1>{admin?"Competition control":company?.name??"Company registration"}</h1><p>{profile.competition.name} · {profile.competition.status.replaceAll("_"," ")}</p></div>}
       <div className="tt-actions"><button className="tt-secondary" type="button" onClick={onReload} disabled={logoutBusy}>Refresh access</button><button className="tt-secondary" type="button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy?"Signing out…":"Sign out"}</button></div>
     </section>
     {logoutError && <p role="alert" className="tt-error">{logoutError}</p>}
