@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
@@ -11,7 +12,7 @@ import { ownCompany } from "../city/model";
 
 
 
-export function EnginePanel({client,profile}:{client:SupabaseClient;profile:Profile}) {
+export function EnginePanel({client,profile,accountControls}:{client:SupabaseClient;profile:Profile;accountControls?:ReactNode}) {
   const [snapshot,setSnapshot]=useState<EngineSnapshot|null>(null);
   const [failed,setFailed]=useState(false);
   const [refresh,setRefresh]=useState(0);
@@ -51,10 +52,10 @@ export function EnginePanel({client,profile}:{client:SupabaseClient;profile:Prof
   },[client,sessionId,refresh]);
   // Team game and admin dashboard share the same single authoritative snapshot loader.
   if(!admin&&snapshot&&owned)return <GameShell client={client} profile={profile} snapshot={snapshot}
-    company={owned} failed={failed} refreshing={refreshing} onRefresh={reload}/>;
+    company={owned} failed={failed} refreshing={refreshing} onRefresh={reload} accountControls={accountControls}/>;
   return <section className="tt-panel engine-panel">
     <div className="engine-top"><div><h2>{admin?"Simulation engine":"Opening your company"}</h2><p>Server-managed clock and company state</p></div>
-      <button className="tt-secondary" type="button" onClick={reload}>Refresh engine</button></div>
+      <div className="tt-actions"><button className="tt-secondary" type="button" onClick={reload}>Refresh engine</button>{accountControls}</div></div>
     {failed&&<p role="alert" className="tt-error">Engine connection unavailable. Displayed values may be stale. Retrying automatically.</p>}
     {!snapshot ? <p role="status">{failed?"Waiting for a valid server response…":"Connecting to engine…"}</p> : !admin ? <p role="status">Company snapshot unavailable. Refresh access.</p> : <>
       <div className="engine-stats">
