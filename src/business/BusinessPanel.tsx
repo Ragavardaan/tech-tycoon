@@ -131,7 +131,7 @@ export function RehearsalControl({client,profile,snapshot,blocked,onRefresh}:{cl
     {snapshot.status==="waiting"&&snapshot.rehearsal&&<label className="biz-confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I am starting a development rehearsal only.</label>}
     <div className="biz-buttons">
       {snapshot.status==="waiting"&&<button className="tt-primary" disabled={disabled||!confirmed||count!==15||!snapshot.schedulerActive} onClick={()=>void cmd.send("start")}>Start rehearsal</button>}
-      {snapshot.status==="running"&&<button className="tt-secondary" disabled={disabled} onClick={()=>void cmd.send("pause")}>Pause rehearsal</button>}
+      {(snapshot.status==="running"||snapshot.status==="market_event")&&<button className="tt-secondary" disabled={disabled} onClick={()=>void cmd.send("pause")}>Pause rehearsal</button>}
       {snapshot.status==="paused"&&<button className="tt-primary" disabled={disabled||!snapshot.schedulerActive} onClick={()=>void cmd.send("resume")}>Resume rehearsal</button>}
     </div>
     <Feedback cmd={cmd}/>
