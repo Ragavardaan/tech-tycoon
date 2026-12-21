@@ -40,6 +40,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     }catch{setFullscreenError("Could not enter fullscreen. The game still fills the browser window.");}
   }
   const closeFrom=useRef<ActionSection|null>(null);
+  const seenOffer=useRef<string|null>(null);
   const data=useMemo(()=>interiorData(company,snapshot),[company,snapshot]);
   const stale=failed||refreshing;
   const lag=lagTicks(snapshot.elapsed,snapshot.processedTick);
@@ -49,13 +50,24 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const staff=data.staff.production+data.staff.operations+data.staff.sales;
   const offerAvailable=!!snapshot.advisorOffer&&snapshot.advisorOffer.expires>snapshot.elapsed;
   const status=snapshot.status.replaceAll("_"," ");
+  // A new authoritative offer opens once, without interrupting another business panel.
+  // Dismissal is not a decline. The shortcut remains highlighted until server expiry/decision.
+  const offerKey=offerAvailable&&snapshot.advisorOffer?profile.competition.id+":"+snapshot.advisorOffer.id:null;
+  useEffect(()=>{
+    if(!offerKey||blocked||snapshot.status!=="running"||seenOffer.current===offerKey)return;
+    if(section==="advisor"){seenOffer.current=offerKey;return;}
+    if(section!==null)return;
+    seenOffer.current=offerKey;
+    closeFrom.current="advisor";
+    setSection("advisor");
+  },[offerKey,blocked,snapshot.status,section]);
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
     const change=(e:MediaQueryListEvent)=>{if(e.matches)setMotion(false);};
     mq.addEventListener("change",change);return()=>mq.removeEventListener("change",change);
   },[]);
   function open(next:ActionSection){
-    closeFrom.current=next;setView("interior");setSection(next);
+    closeFrom.current=next;if(next!=="advisor")setView("interior");setSection(next);
   }
   function close(){
     setSection(null);
@@ -65,7 +77,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   function switchView(){
     setSection(null);setView(v=>v==="city"?"interior":"city");
   }
-  return <section ref={shell} className="game-shell" aria-label="Tech Tycoon company game">
+  return <section ref={shell} className="game-shell" data-motion={motion?"true":"false"} aria-label="Tech Tycoon company game">
     <header className="game-hud">
       <div className="game-identity">
         <div className="game-hq-mark" aria-hidden="true">TT</div>
