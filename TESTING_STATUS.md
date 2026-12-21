@@ -4,11 +4,21 @@
 - GitHub Actions dependency installation, TypeScript, configuration unit tests, build and lockfile artifact generation passed.
 - Vercel website rendered and Supabase environment configuration showed Configured. This was syntax/format validation only.
 
-## Module 3 awaiting user verification
-- Atomic SQL migration: not executed by assistant.
-- Catalog and reference data checks: 15 expected PASS rows.
-- Browser-role checks: expected PASS (anonymous/unmapped access, direct writes denied).
-- GitHub Actions and Vercel build: not run for Module 3.
-- Browser health RPC expected Connected · Schema 3.
-- True RLS isolation between real team A/team B/admin and REST/RPC checks pending Module 4. Include own rows vs other rows, no cross-session leakage, no write via team/admin JWT, result visibility before/after publication and anonymous checks.
-- No runtime/game integration, concurrency, economy, scheduling or load testing has occurred. Test game mechanics as introduced, not only at end. Two full 90-minute rehearsals with 15 team clients and one admin before 19 February 2027.
+## Confirmed from user screenshots, Module 3
+- SQL migration succeeded; all 15 catalog checks passed, anonymous/unmapped browser role tests passed.
+- GitHub Actions and Vercel deployment succeeded; actual read-only RPC returned Schema 3.
+
+## Module 4 awaiting user verification
+- Dashboard public signup disabled and 16 confirmed Auth accounts created.
+- Atomic provisioning with all ten verification checks.
+- Database-role tests using mapped real user IDs in a rolled-back fixture transaction (Team 01, Team 02, admin, direct writes, unpublished/published result visibility).
+- Cloud TypeScript, routing tests, and production build.
+- Actual browser login, role navigation, refresh and logout; 7/7 read-only access checks for both teams and admin, wrong password, signed-out route checks.
+- No assistant-executed SQL, tests or builds. Real cross-team access checks pending.
+- Simulation, performance, concurrency and economic balance still unverified. Two full 90-minute rehearsals with 15 team clients + admin before 19 February 2027.
+
+## Module 4 revised requirements (user approved)
+- Fixed usernames team01–team15 and admin; preassigned unique passwords, private credential list never committed. No signup. Supabase email identifiers are internal only.
+- Teams register only a unique 2–40-character company name once while waiting. New company names are NULL before registration; duplicate names within a session rejected case-insensitively. Future administrator start must require 15 named companies.
+- Admin-controlled reset after explicit final result publication (requires all 15 results and no open market). Old session/results remain archived. New waiting session with same user mappings and slots, fresh company IDs and equal initial resources, unnamed companies, no loans/research/marketing/events/results. Reset retry idempotent via unique parent session. Team clients discover new session via lightweight 12s polling / focus / refresh; later replace with synchronized notifications.
+- Schema 4 migration and reset/registration rollback tests awaiting execution by user. Actual game end, publish and full reset lifecycle pending Modules 12–15. Do not claim verification yet.
