@@ -26,3 +26,9 @@
 .market-admin .biz-confirm{display:flex;align-items:center;gap:8px}
 .market-preview{display:grid;gap:8px}.market-preview>div{background:#193c45;border-radius:8px;padding:10px}
 @media(max-width:600px){.market-dialog{padding:12px}.market-option{padding:9px}.market-actions button{width:100%}.market-timer{min-width:60px}.market-timer strong{font-size:1.4rem}}
+
+.market-advice{display:grid;gap:3px;margin-top:10px;padding:8px 10px;border-left:3px solid #ffd985;background:#244b4c;border-radius:7px}
+.market-advice strong{font-size:.82rem;color:#ffdf9f}.market-advice small{font-size:.75rem;color:#d2e7df;line-height:1.3}
+.market-option .market-hint{margin-top:6px;font-weight:650;color:#c7d5dc}.market-option .market-hint.met{color:#a6f1c9}.market-option .market-hint.unmet{color:#ffcd99}
+.market-shortcut{border-color:#9acabb!important}
+.game-workspace>.market-overlay{z-index:45;visibility:visible;opacity:1}

@@ -2,8 +2,9 @@ import { useEffect,useRef,useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
-import type { EngineSnapshot,MarketEvent,MarketResult } from "../engine/model";
+import type { EngineCompany,EngineSnapshot,MarketEvent,MarketResult } from "../engine/model";
 import "./market.css";
+import { marketHint } from "./marketInsights";
 
 type Shared={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;onRefresh:()=>void};
 function useCountdown(snapshot:EngineSnapshot,event:MarketEvent){
@@ -18,7 +19,7 @@ function useCountdown(snapshot:EngineSnapshot,event:MarketEvent){
   },[snapshot,event.deadline]);
   return remaining;
 }
-export function MarketDecision({client,profile,snapshot,event,failed,onRefresh}:Shared&{event:MarketEvent;failed:boolean}){
+export function MarketDecision({client,profile,snapshot,event,company,failed,onRefresh}:Shared&{event:MarketEvent;company:EngineCompany;failed:boolean}){
   const left=useCountdown(snapshot,event);
   const [chosen,setChosen]=useState<number|null>(null);
   const [uncertain,setUncertain]=useState<number|null>(null);
@@ -57,12 +58,14 @@ export function MarketDecision({client,profile,snapshot,event,failed,onRefresh}:
       </header>
       <p>{event.description}</p>
       <div className="market-info">{saved!==null?"Decision locked. Waiting for the shared deadline.":paused?"Administrator paused the competition. Your remaining time is preserved.":left<=0?"Decision window ended. Waiting for server resolution.":"Choose one response. Normal production and sales continue; manual business controls are paused."}</div>
+      <div className="market-advice"><strong>Advisor · decision insight</strong><small>Compare the cost, satisfaction and eligibility of each response. The indicators below use your latest company state; the server evaluates requirements at the shared deadline.</small></div>
       <fieldset className="market-options" disabled={locked||busy||saved!==null||uncertain!==null}>
         <legend className="market-sr">Market options</legend>
-        {event.options.map(o=><label key={o.choice} className={"market-option"+((saved??uncertain??chosen)===o.choice?" selected":"")}>
+        {event.options.map(o=>{const hint=marketHint(o,snapshot,company);return <label key={o.choice} className={"market-option"+((saved??uncertain??chosen)===o.choice?" selected":"")}>
           <input type="radio" name="market-choice" checked={(saved??uncertain??chosen)===o.choice} onChange={()=>setChosen(o.choice)}/>
-          <span><strong>{o.label}</strong><small>{o.description}</small></span>
-        </label>)}
+          <span><strong>{o.label}</strong><small>{o.description}</small>
+          {!failed&&<small className={"market-hint"+(hint.met===true?" met":hint.met===false?" unmet":"")}>{hint.text}</small>}</span>
+        </label>;})}
       </fieldset>
       {failed&&<p role="alert" className="market-error">Connection unavailable. Reconnect before the server deadline.</p>}
       {message&&<p role="alert" className="market-error">{message}</p>}
@@ -72,6 +75,17 @@ export function MarketDecision({client,profile,snapshot,event,failed,onRefresh}:
       </footer>
     </section>
   </div>;
+}
+export function MarketUnavailable({onRefresh,failed}:{onRefresh:()=>void;failed:boolean}){
+  return <div className="market-overlay"><section className="market-dialog" role="alert" aria-label="Market announcement unavailable">
+    <header className="market-head"><h2>Market decision active</h2></header>
+    <p>The server reports a live market event, but the choice details have not arrived. Business controls are locked until the event resolves.</p>
+    <p>{failed?"Connection unavailable. Retry when connected.":"Refreshing automatically. If this persists, hard-refresh this browser after confirming the latest deployment."}</p>
+    <button className="tt-primary" type="button" onClick={onRefresh}>Refresh market details</button>
+  </section></div>;
+}
+export function MarketIdle({onClose}:{onClose:()=>void}){
+  return <aside className="market-receipt" role="status"><div className="market-receipt-head"><strong>No active market situation</strong><button type="button" className="game-mini" aria-label="Close market notice" onClick={onClose}>×</button></div><small>The administrator will broadcast a decision window when a situation begins.</small></aside>;
 }
 function signedMoney(n:number){return (n>=0?"+":"−")+formatMoney(Math.abs(n));}
 export function MarketReceipt({result}: {result:MarketResult}){
