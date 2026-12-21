@@ -28,3 +28,8 @@
 - Admin-only start/pause/resume RPC with retry receipts; member-only snapshot RPC. Read-only engine diagnostics in team/admin views.
 - Separate 30-second Supabase Cron setup and scheduler history check. Rollback simulation tests exercise full 180 ticks, not actual live competition.
 - No new dependencies, CI changes, credential files, client write grants or final scoring. Do not run the real competition yet.
+
+## Module 6 — actions and development rehearsal (prepared)
+- Add guarded team RPC, idempotency receipt, equipment/hiring config, loan accounting and server-scoped snapshot details.
+- Add production, target, price, workforce, equipment, expansion and emergency loan controls. Add rehearsals-only start/pause/resume to admin.
+- Add rollback test and optional privileged SQL preparation/archive helpers. No real deployment, local application execution or tests by assistant.
