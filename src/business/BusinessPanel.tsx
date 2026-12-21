@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
@@ -6,6 +6,8 @@ import type { Department, EngineSnapshot, Line, Product } from "../engine/model"
 import { useCommand } from "./useCommand";
 import type { Command } from "./useCommand";
 import "./business.css";
+import type { ActionSection } from "../interior/model";
+import { ACTION_LABELS } from "../interior/model";
 
 const departments:Department[]=["production","sales","operations"];
 const cap=(s:string)=>s[0].toUpperCase()+s.slice(1);
@@ -39,33 +41,41 @@ function LineControls({line,products,level,warehouse,elapsed,costs,seconds,busy,
       <button className="tt-secondary" disabled={busy||cash<nextCost||arrears>0} onClick={()=>void cmd.send("upgrade_machine",{line:line.line,level:line.machineLevel})}>Upgrade · {money(nextCost)} · {seconds[line.machineLevel-1]}s</button>:<p>Maximum level</p>}
   </article>;
 }
-export function BusinessPanel({client,profile,snapshot,blocked,onRefresh}:{client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;blocked:boolean;onRefresh:()=>void}){
+export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section,onClose}:{client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;blocked:boolean;onRefresh:()=>void;section:ActionSection|null;onClose:()=>void}){
   const cmd=useCommand(client,profile.competition.id,profile.userId,false,onRefresh);
+  const heading=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{if(section)heading.current?.focus({preventScroll:true});},[section]);
   const [hireDept,setHireDept]=useState<Department>("production");
   const [from,setFrom]=useState<Department>("sales");
   const [to,setTo]=useState<Department>("production");
-  const c=snapshot.companies[0],r=snapshot.rules,products=snapshot.products,levels=snapshot.levels;
+  const c=snapshot.companies.find(c=>c.id===profile.membership.company_id),r=snapshot.rules,products=snapshot.products,levels=snapshot.levels;
   if(!c||!r||!products||!levels||!snapshot.workforce||!snapshot.workstations||!snapshot.lines||!snapshot.upgrades||!snapshot.inventory)
-    return <p role="status">Business data unavailable. Apply database migration 006 and refresh.</p>;
+    return <div className="game-action-error" role="status">Business data unavailable. Refresh engine.</div>;
   const lv=levels.find(x=>x.level===c.level);
-  if(!lv)return <p>Missing company level configuration.</p>;
+  if(!lv)return <div className="game-action-error" role="status">Missing company level configuration.</div>;
   const next=levels.find(x=>x.level===c.level+1);
   const staff=snapshot.workforce.reduce((sum,w)=>sum+w.count,0);
   const disabled=blocked||cmd.busy||!!cmd.pending||snapshot.status!=="running"||snapshot.elapsed>=5400;
   const pendingCompany=snapshot.upgrades.find(u=>u.kind==="company");
   const stock=snapshot.inventory.reduce((n,i)=>n+i.quantity,0);
   const reserved=snapshot.lines.reduce((n,l)=>n+(l.quantity??0),0);
-  return <div className="biz-panel">
-    <div className="biz-heading"><h2>Manage your company</h2><span className="biz-chip">Level {c.level} · {lv.name}</span></div>
-    {snapshot.status!=="running"&&<p className="biz-note">Business controls unlock when the administrator starts the competition.</p>}
+  return <>
+    {!section&&(cmd.message||cmd.pending)&&<div className="game-command-toast"><Feedback cmd={cmd}/></div>}
+    <aside className="game-action-drawer" hidden={!section} aria-label={section?ACTION_LABELS[section]:"Company management"}
+      onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onClose();}}}>
+    <div className="game-drawer-head"><div><span className="biz-chip">Level {c.level} · {lv.name}</span>
+      <h2 tabIndex={-1} ref={heading}>{section?ACTION_LABELS[section]:"Manage company"}</h2></div>
+      <button type="button" className="tt-secondary" aria-label="Close management panel" onClick={onClose}>✕</button></div>
+    <div className="biz-panel game-drawer-content">
+    {snapshot.status!=="running"&&<p className="biz-note">{snapshot.status==="waiting"?"Business controls unlock when the administrator starts the competition.":"Business actions are unavailable while the competition is "+snapshot.status.replaceAll("_"," ")+ "."}</p>}
     {blocked&&<p className="biz-note">Updating server state. Controls are temporarily disabled.</p>}
     <Feedback cmd={cmd}/>
-    <section><div className="biz-heading"><h2>Manufacturing</h2><span>{stock+reserved} / {lv.warehouse} warehouse spaces committed</span></div>
+    <section hidden={section!=="production"}><div className="biz-heading"><h2>Manufacturing</h2><span>{stock+reserved} / {lv.warehouse} warehouse spaces committed</span></div>
     <p>Set a stock target and let production run automatically. Stopping or switching preserves the current batch.</p>
     <div className="biz-grid">{snapshot.lines.map(l=><LineControls key={l.line} line={l} products={products} level={c.level} warehouse={lv.warehouse}
       elapsed={snapshot.elapsed} costs={r.machineCosts} seconds={r.equipmentSeconds} busy={disabled} cash={c.cash} arrears={c.arrears}
       pending={snapshot.upgrades?.find(u=>u.kind==="machine"&&u.line===l.line)?.due} cmd={cmd}/>)}</div></section>
-    <section><h2>Products and pricing</h2><div className="biz-grid">{products.map(p=>{
+    <section hidden={section!=="sales"}><h2>Products and pricing</h2><div className="biz-grid">{products.map(p=>{
       const i=snapshot.inventory?.find(i=>i.product===p.id);const locked=p.unlockLevel>c.level;
       return <article className="biz-card" key={p.id}><div className="biz-heading"><h3>{p.name}</h3><span className="biz-chip">{locked?"Unlock at L"+p.unlockLevel:"Available"}</span></div>
         <p>Stock: {i?.quantity??0} · Sold: {i?.sold??0}</p><p>Base cost {money(p.cost)} · Base price {money(p.price)}</p>
@@ -75,7 +85,7 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh}:{clien
           <option value="premium">Premium · {money(Math.floor(p.price*115/100))} · 70% demand</option>
         </select></label></article>;
     })}</div></section>
-    <section><div className="biz-heading"><h2>Workforce</h2><span>{staff} / {lv.employeeLimit} employees</span></div>
+    <section hidden={section!=="workforce"}><div className="biz-heading"><h2>Workforce</h2><span>{staff} / {lv.employeeLimit} employees</span></div>
       <div className="biz-grid">{snapshot.workforce.map(w=><article className="biz-card" key={w.department}><h3>{cap(w.department)}</h3><strong className="biz-number">{w.count}</strong>
         <p>Salary {money(r.salary)} per employee / month</p></article>)}</div>
       <div className="biz-grid">
@@ -86,21 +96,25 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh}:{clien
           <label>To<select value={to} disabled={disabled} onChange={e=>setTo(e.target.value as Department)}>{departments.map(d=><option key={d}>{d}</option>)}</select></label>
           <button className="tt-secondary" disabled={disabled||from===to||!(snapshot.workforce?.find(w=>w.department===from)?.count)} onClick={()=>void cmd.send("move_staff",{from,to,quantity:1})}>Transfer employee · Free</button></article></div>
     </section>
-    <section><h2>Department workstations</h2><div className="biz-grid">{snapshot.workstations.map(w=>{
+    <section hidden={section!=="workstations"}><h2>Department workstations</h2><div className="biz-grid">{snapshot.workstations.map(w=>{
       const p=snapshot.upgrades?.find(u=>u.kind==="workstation"&&u.department===w.department);
       return <article className="biz-card" key={w.department}><h3>{cap(w.department)} · Level {w.level}</h3>
       <p>{w.department==="production"?"Larger batches":w.department==="sales"?"Higher sales reach":"Lower overhead and better service"}</p>
       {p?<p>Upgrade completes in {until(p.due,snapshot.elapsed)}</p>:w.level<3?<button className="tt-secondary" disabled={disabled||c.cash<r.workstationCosts[w.level-1]||c.arrears>0}
         onClick={()=>void cmd.send("upgrade_workstation",{department:w.department,level:w.level})}>Upgrade · {money(r.workstationCosts[w.level-1])} · {r.equipmentSeconds[w.level-1]}s</button>:<p>Maximum level</p>}</article>;
     })}</div></section>
-    <section className="biz-grid"><article className="biz-card"><h2>Company expansion</h2><p>{lv.name} · {lv.lines} production lines · {lv.warehouse} warehouse capacity</p>
+    <section hidden={section!=="finance"} className="biz-grid">
+      <article className="biz-card game-finance-summary"><h2>Financial overview</h2>
+        <dl>{[["Revenue",money(c.revenue)],["Expenses",money(c.expenses)],["Profit",money(c.profit)],["Cash",money(c.cash)],["Unpaid bills",money(c.arrears)],["Satisfaction",c.satisfaction+"%"],["Efficiency",(c.efficiency/100).toFixed(1)+"%"]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </article>
+      <article className="biz-card"><h2>Company expansion</h2><p>{lv.name} · {lv.lines} production lines · {lv.warehouse} warehouse capacity</p>
       {pendingCompany?<p>Level {pendingCompany.toLevel} completes in {until(pendingCompany.due,snapshot.elapsed)}</p>:next?<><p>Next: {next.name} · {next.lines} lines · {next.employeeLimit} employees · {next.warehouse} stock capacity</p>
       <button className="tt-primary" disabled={disabled||c.cash<next.cost||c.arrears>0} onClick={()=>void cmd.send("upgrade_company",{level:c.level})}>Expand · {money(next.cost)} · {next.duration}s</button></>:<p>Maximum company level</p>}</article>
       <article className="biz-card"><h2>Emergency loan</h2><p>One loan per company. Borrow when cash is below {money(r.loanThreshold)}; no new loan in the final five minutes.</p>
         {snapshot.loan?<><p>Outstanding: {money(snapshot.loan.outstanding)}</p>{snapshot.loan.outstanding>0?<button className="tt-secondary" disabled={disabled||c.cash<snapshot.loan.outstanding||c.arrears>0}
           onClick={()=>void cmd.send("repay")}>Repay full loan</button>:<p>Repaid — already used</p>}</>:<><p>Receive {money(r.loanAmount)} · Repay {money(r.loanRepayment)}</p>
           <button className="tt-secondary" disabled={disabled||c.cash>=r.loanThreshold||snapshot.elapsed>=5400-r.loanCutoff} onClick={()=>void cmd.send("borrow")}>Borrow emergency funds</button></>}</article></section>
-  </div>;
+  </div></aside></>;
 }
 
 export function RehearsalControl({client,profile,snapshot,blocked,onRefresh}:{client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;blocked:boolean;onRefresh:()=>void}){
