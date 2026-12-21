@@ -1,16 +1,17 @@
 import type { Department,EngineCompany,EngineSnapshot,Line,Product } from "../engine/model";
-export type ActionSection="production"|"sales"|"workforce"|"workstations"|"finance";
+export type ActionSection="production"|"sales"|"workforce"|"workstations"|"finance"|"advisor";
 export type RoomId="production"|"sales"|"operations"|"warehouse";
 export type Point={x:number;y:number};
 export type MachineView={line:number;level:number;enabled:boolean;batch:boolean;progress:number;remaining:number|null;upgrading:boolean;product:string|null;quantity:number|null};
 export type InteriorData={level:number;staff:Record<Department,number>;stations:Record<Department,number>;machines:MachineView[];stock:number;committed:number;capacity:number;employeeLimit:number;pendingExpansion:number|null};
+export const ADVISOR_POSITION={x:4.65,y:8.6,z:58};
 export const ROOM_INFO=[
   {id:"sales",label:"Sales",section:"sales",x:0,y:0,w:5.6,d:4.7,anchor:{x:2.5,y:2.2,z:63}},
   {id:"operations",label:"Operations",section:"workstations",x:0,y:5.3,w:5.6,d:4.7,anchor:{x:2.1,y:7.4,z:48}},
   {id:"production",label:"Production",section:"production",x:6.2,y:0,w:6.8,d:6.0,anchor:{x:9.5,y:2.5,z:75}},
   {id:"warehouse",label:"Warehouse",section:"production",x:6.2,y:6.6,w:6.8,d:3.4,anchor:{x:10.2,y:8.3,z:32}}
 ] as const;
-export const ACTION_LABELS:Record<ActionSection,string>={production:"Manufacturing",sales:"Products & pricing",workforce:"Workforce",workstations:"Department workstations",finance:"Finance & expansion"};
+export const ACTION_LABELS:Record<ActionSection,string>={production:"Manufacturing",sales:"Products & pricing",workforce:"Workforce",workstations:"Department workstations",finance:"Finance & expansion",advisor:"Business advisor"};
 export function batchProgress(line:Line,products:Product[],elapsed:number):number{
   if(line.due===null||!line.batchProduct)return 0;
   const product=products.find(p=>p.id===line.batchProduct);

@@ -1,11 +1,11 @@
 import { useEffect,useRef,useState } from "react";
 import type { MouseEvent } from "react";
-import { floorAt,isoInterior,ROOM_INFO,roomAt,toScreen } from "./model";
+import { floorAt,isoInterior,ROOM_INFO,ADVISOR_POSITION,roomAt,toScreen } from "./model";
 import type { ActionSection,InteriorData } from "./model";
 import { renderInterior } from "./draw";
 
-type Props={data:InteriorData;animate:boolean;onOpen:(section:ActionSection)=>void};
-export function InteriorScene({data,animate,onOpen}:Props){
+type Props={data:InteriorData;animate:boolean;offerAvailable:boolean;onOpen:(section:ActionSection)=>void};
+export function InteriorScene({data,animate,offerAvailable,onOpen}:Props){
   const host=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null);
   const size=useRef({w:0,h:0,dpr:1}),animation=useRef(0);
   const latest=useRef({data,animate});
@@ -63,6 +63,14 @@ export function InteriorScene({data,animate,onOpen}:Props){
   return <div ref={host} className="interior-scene" aria-label="Company interior">
     <canvas ref={canvas} className="interior-canvas" hidden={!available} onClick={clickFloor} aria-label="Isometric company floor: sales, operations, production and warehouse. Use the labelled department buttons to manage your company."/>
     {!available&&<div className="interior-fallback" role="status">Interior graphics are unavailable. Use the department buttons below; all business actions remain available.</div>}
+    {available&&dimensions.w>0&&(()=>{
+      const pos=toScreen(isoInterior(ADVISOR_POSITION.x,ADVISOR_POSITION.y,ADVISOR_POSITION.z),dimensions.w,dimensions.h);
+      return <button type="button" className={"room-marker marker-advisor"+(offerAvailable?" advisor-new":"")}
+        style={{left:pos.x,top:pos.y}} onClick={()=>onOpen("advisor")}
+        aria-label={offerAvailable?"Business advisor, new opportunity":"Open business advisor"}>
+        <span className="room-dot"/><span><strong>Advisor</strong><small>{offerAvailable?"New opportunity":"Business advice"}</small></span><span className="room-arrow" aria-hidden="true">›</span>
+      </button>;
+    })()}
     {available&&dimensions.w>0&&ROOM_INFO.map(room=>{
       const p=toScreen(isoInterior(room.anchor.x,room.anchor.y,room.anchor.z),dimensions.w,dimensions.h);
       const detail=room.id==="warehouse"?data.committed+" / "+data.capacity+" spaces":room.id==="production"?data.machines.filter(m=>m.batch).length+" / "+data.machines.length+" batches · L"+data.stations.production:data.staff[room.id]+" staff · L"+data.stations[room.id];

@@ -1,4 +1,4 @@
-import { isoInterior as iso,interiorFit,ROOM_INFO } from "./model";
+import { isoInterior as iso,interiorFit,ROOM_INFO,ADVISOR_POSITION } from "./model";
 import type { InteriorData,MachineView,Point } from "./model";
 type G=CanvasRenderingContext2D;
 function polygon(g:G,points:Point[],fill:string,stroke?:string){
@@ -173,6 +173,10 @@ export function renderInterior(g:G,w:number,h:number,dpr:number,data:InteriorDat
   }
   add(.35,4.3,()=>plant(g,.35,4.3));add(.35,9.5,()=>plant(g,.35,9.5));
   add(5.2,.4,()=>plant(g,5.2,.4));add(12.35,9.4,()=>plant(g,12.35,9.4));
+  // Advisor is a decorative visitor, never a paid employee or a simulation entity.
+  const advisor=ADVISOR_POSITION;
+  add(advisor.x,advisor.y,()=>{oval(g,iso(advisor.x,advisor.y,1),12,6,"#e7b64a88");
+    worker(g,advisor.x,advisor.y,"#7655aa",live?t:0,2);});
   items.sort((a,b)=>a.depth-b.depth).forEach(i=>i.draw());
   g.setTransform(dpr,0,0,dpr,0,0);
 }

@@ -22,6 +22,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const [section,setSection]=useState<ActionSection|null>(null);
   const [motion,setMotion]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nav=useRef<HTMLElement>(null);
+  const advisorButton=useRef<HTMLButtonElement>(null);
   const shell=useRef<HTMLElement>(null);
   const [fullscreen,setFullscreen]=useState(false);
   const [fullscreenError,setFullscreenError]=useState("");
@@ -46,6 +47,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const animate=motion&&!stale&&snapshot.status==="running";
   const level=snapshot.levels?.find(l=>l.level===company.level);
   const staff=data.staff.production+data.staff.operations+data.staff.sales;
+  const offerAvailable=!!snapshot.advisorOffer&&snapshot.advisorOffer.expires>snapshot.elapsed;
   const status=snapshot.status.replaceAll("_"," ");
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -58,7 +60,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   function close(){
     setSection(null);
     const button=nav.current?.querySelector<HTMLButtonElement>("button[data-panel='"+closeFrom.current+"']");
-    button?.focus();
+    if(closeFrom.current==="advisor")advisorButton.current?.focus();else button?.focus();
   }
   function switchView(){
     setSection(null);setView(v=>v==="city"?"interior":"city");
@@ -85,11 +87,17 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     <div className="game-workspace">
       <div className="game-world">
         {view==="city"?<CityPanel company={company} snapshot={snapshot} stale={stale} onEnter={()=>setView("interior")} embedded/>:
-          <InteriorScene data={data} animate={animate} onOpen={open}/>}
+          <InteriorScene data={data} animate={animate} offerAvailable={offerAvailable} onOpen={open}/>}
       </div>
     <div className="game-world-top">
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
+      <div className="game-world-tools">
+      <button ref={advisorButton} type="button" data-panel="advisor" className={"game-mini advisor-shortcut"+(offerAvailable?" advisor-new":"")}
+        aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
+        <span aria-hidden="true">✦</span> {offerAvailable?"New advisor offer":"Advisor"}
+      </button>
       {view==="interior"&&<button type="button" className="game-mini" aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{motion?"Pause motion":"Animate"}</button>}
+      </div>
     </div>
     {(failed||lag>1)&&<div role="status" className="game-warning">{failed?"Server connection unavailable. Showing last confirmed snapshot.":"Delayed simulation ticks; server is catching up."}</div>}
     {fullscreenError&&<div className="game-fullscreen-notice" role="status">{fullscreenError}<button type="button" className="game-mini" onClick={()=>setFullscreenError("")}>Dismiss</button></div>}

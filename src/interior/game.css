@@ -125,3 +125,21 @@
 }
 @media(max-height:620px) and (min-width:761px){.tt-room-game .game-shell{min-height:560px}.game-hud{padding:6px 9px}.game-bottom{padding:7px 9px}.game-nav button{min-height:44px;padding:7px}}
 @media(max-width:380px){.game-state{padding:4px;font-size:.62rem}.game-metric strong{font-size:14px}.game-name>span{font-size:.69rem}.game-nav button{font-size:.75rem}}
+
+/* Module 9: optional advisor inside existing world and drawer. */
+.game-world-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:none}
+.game-world-tools button{pointer-events:auto}
+.marker-advisor .room-dot{background:#d7b7f7}
+.advisor-new{background:#f6d38a!important;color:#342b17!important;border-color:#fff0b6!important}
+.advisor-new small{color:#49371e!important}
+.advisor-panel{display:grid;align-content:start;gap:14px}
+.advisor-intro{display:flex;align-items:center;gap:14px}
+.advisor-avatar{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:#69518e;border:1px solid #c5a6f0;color:#fff0c3;font-size:27px}
+.advisor-intro h3,.advisor-intro p{margin:0}
+.advisor-offer{width:100%;max-width:760px}
+.advisor-offer progress{width:100%;height:9px;accent-color:#edc572}
+.advisor-benefit{background:#214f48;border-radius:9px;padding:12px;color:#a6f5c8;font-weight:700}
+.advisor-product{color:#edc572!important;font-weight:700}
+.advisor-effects{align-items:start}
+.game-drawer-content:has(>section:not([hidden]) .advisor-panel){align-content:start}
+@media(max-width:600px){.game-world-tools{gap:5px}.advisor-shortcut{font-size:.78rem}.marker-advisor{min-width:0}}
