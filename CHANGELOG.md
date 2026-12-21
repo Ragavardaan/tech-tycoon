@@ -33,3 +33,9 @@
 - Add guarded team RPC, idempotency receipt, equipment/hiring config, loan accounting and server-scoped snapshot details.
 - Add production, target, price, workforce, equipment, expansion and emergency loan controls. Add rehearsals-only start/pause/resume to admin.
 - Add rollback test and optional privileged SQL preparation/archive helpers. No real deployment, local application execution or tests by assistant.
+
+## Module 7 — Interactive Isometric City
+- Added original isometric Canvas 2D city: static anonymous district, own level-dependent HQ, roads, park and animated traffic.
+- Added city/business navigation, mouse/touch pan, zoom, fit, focus, keyboard shortcuts, pause motion, fallback.
+- Shares current authorized snapshot; business panel mounted while map open. No additional polling or server calls.
+- No database migration, dependencies or changes to gameplay. User CI and deployment pending.
