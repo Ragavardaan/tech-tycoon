@@ -67,12 +67,12 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
       onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();onClose();}}}>
     <div className="game-drawer-head"><div><span className="biz-chip">Level {c.level} · {lv.name}</span>
       <h2 tabIndex={-1} ref={heading}>{section?ACTION_LABELS[section]:"Manage company"}</h2></div>
-      <button type="button" className="tt-secondary" aria-label="Close management panel" onClick={onClose}>✕</button></div>
+      {section!=="advisor"&&<button type="button" className="tt-secondary" aria-label="Close management panel" onClick={onClose}>✕</button>}</div>
     <div ref={content} className="biz-panel game-drawer-content">
     {section!=="advisor"&&snapshot.status!=="running"&&<p className="biz-note">{snapshot.status==="waiting"?"Business controls unlock when the administrator starts the competition.":"Business actions are unavailable while the competition is "+snapshot.status.replaceAll("_"," ")+ "."}</p>}
     {section!=="advisor"&&blocked&&<p className="biz-note">Updating server state. Controls are temporarily disabled.</p>}
     <Feedback cmd={cmd}/>
-    <section hidden={section!=="advisor"}>{section==="advisor"&&<AdvisorPanel snapshot={snapshot} company={c} blocked={blocked} disabled={disabled} cmd={cmd}/>}</section>
+    <section hidden={section!=="advisor"}>{section==="advisor"&&<AdvisorPanel snapshot={snapshot} company={c} blocked={blocked} disabled={disabled} cmd={cmd} onClose={onClose}/>}</section>
     <section hidden={section!=="production"}><div className="biz-heading"><h2>Manufacturing</h2><span>{stock+reserved} / {lv.warehouse} warehouse spaces committed</span></div>
     <p>Set a stock target and let production run automatically. Stopping or switching preserves the current batch.</p>
     <div className="biz-grid">{snapshot.lines.map(l=><LineControls key={l.line} line={l} products={products} level={c.level} warehouse={lv.warehouse}

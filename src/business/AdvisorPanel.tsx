@@ -9,7 +9,7 @@ const research:Record<ResearchType,{title:string;effect:string;dialogue:string}>
   production_automation:{title:"Production automation",effect:"20% larger nominal production batches",dialogue:"We can increase the nominal production batch size for"}
 };
 
-export function AdvisorPanel({snapshot,company,blocked,disabled,cmd}:{snapshot:EngineSnapshot;company:EngineCompany;blocked:boolean;disabled:boolean;cmd:Command}){
+export function AdvisorPanel({snapshot,company,blocked,disabled,cmd,onClose}:{snapshot:EngineSnapshot;company:EngineCompany;blocked:boolean;disabled:boolean;cmd:Command;onClose:()=>void}){
   const offer=snapshot.advisorOffer;
   const name=(id:string)=>snapshot.products?.find(p=>p.id===id)?.name??id;
   const open=offer&&offer.expires>snapshot.elapsed?offer:null;
@@ -30,7 +30,7 @@ export function AdvisorPanel({snapshot,company,blocked,disabled,cmd}:{snapshot:E
     <div className="mira-conversation">
       <div className="mira-character">
         <div className={"mira-portrait mira-"+expression} role="img" aria-label={"Mira, your business advisor, "+expression}/>
-        <div className="mira-name"><strong>Mira</strong><span>Business advisor</span></div>
+        <div className="mira-name"><div className="mira-name-text"><strong>Mira</strong><span>Business advisor</span></div><button type="button" className="mira-close" aria-label="Close business advisor" title="Close advisor" onClick={onClose}>×</button></div>
       </div>
       <article className="mira-bubble" aria-label="Advisor dialogue">
         <h3>{title}</h3>
