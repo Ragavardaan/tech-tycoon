@@ -44,7 +44,8 @@ function LineControls({line,products,level,warehouse,elapsed,costs,seconds,busy,
 export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section,onClose}:{client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;blocked:boolean;onRefresh:()=>void;section:ActionSection|null;onClose:()=>void}){
   const cmd=useCommand(client,profile.competition.id,profile.userId,false,onRefresh);
   const heading=useRef<HTMLHeadingElement>(null);
-  useEffect(()=>{if(section)heading.current?.focus({preventScroll:true});},[section]);
+  const content=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(section){if(content.current)content.current.scrollTop=0;heading.current?.focus({preventScroll:true});}},[section]);
   const [hireDept,setHireDept]=useState<Department>("production");
   const [from,setFrom]=useState<Department>("sales");
   const [to,setTo]=useState<Department>("production");
@@ -66,7 +67,7 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
     <div className="game-drawer-head"><div><span className="biz-chip">Level {c.level} · {lv.name}</span>
       <h2 tabIndex={-1} ref={heading}>{section?ACTION_LABELS[section]:"Manage company"}</h2></div>
       <button type="button" className="tt-secondary" aria-label="Close management panel" onClick={onClose}>✕</button></div>
-    <div className="biz-panel game-drawer-content">
+    <div ref={content} className="biz-panel game-drawer-content">
     {snapshot.status!=="running"&&<p className="biz-note">{snapshot.status==="waiting"?"Business controls unlock when the administrator starts the competition.":"Business actions are unavailable while the competition is "+snapshot.status.replaceAll("_"," ")+ "."}</p>}
     {blocked&&<p className="biz-note">Updating server state. Controls are temporarily disabled.</p>}
     <Feedback cmd={cmd}/>
