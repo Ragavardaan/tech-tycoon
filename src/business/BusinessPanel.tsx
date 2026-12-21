@@ -8,6 +8,7 @@ import type { Command } from "./useCommand";
 import "./business.css";
 import type { ActionSection } from "../interior/model";
 import { AdvisorPanel } from "./AdvisorPanel";
+import { AdvisorInsights } from "./AdvisorInsights";
 import { ACTION_LABELS } from "../interior/model";
 
 const departments:Department[]=["production","sales","operations"];
@@ -72,7 +73,7 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
     {section!=="advisor"&&snapshot.status!=="running"&&<p className="biz-note">{snapshot.status==="waiting"?"Business controls unlock when the administrator starts the competition.":"Business actions are unavailable while the competition is "+snapshot.status.replaceAll("_"," ")+ "."}</p>}
     {section!=="advisor"&&blocked&&<p className="biz-note">Updating server state. Controls are temporarily disabled.</p>}
     <Feedback cmd={cmd}/>
-    <section hidden={section!=="advisor"}>{section==="advisor"&&<AdvisorPanel snapshot={snapshot} company={c} blocked={blocked} disabled={disabled} cmd={cmd} onClose={onClose}/>}</section>
+    <section hidden={section!=="advisor"}>{section==="advisor"&&<><AdvisorInsights snapshot={snapshot} company={c} blocked={blocked}/><AdvisorPanel snapshot={snapshot} company={c} blocked={blocked} disabled={disabled} cmd={cmd} onClose={onClose}/></>}</section>
     <section hidden={section!=="production"}><div className="biz-heading"><h2>Manufacturing</h2><span>{stock+reserved} / {lv.warehouse} warehouse spaces committed</span></div>
     <p>Set a stock target and let production run automatically. Stopping or switching preserves the current batch.</p>
     <div className="biz-grid">{snapshot.lines.map(l=><LineControls key={l.line} line={l} products={products} level={c.level} warehouse={lv.warehouse}

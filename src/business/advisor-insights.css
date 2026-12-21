@@ -1,0 +1,7 @@
+.advisor-insights{box-sizing:border-box;margin:0 0 8px calc(30% + 14px);padding:12px 15px;border:1px solid #a3d1b9;background:#eaf5e8;color:#193d3c;border-radius:12px;box-shadow:0 5px 12px #173c3a33;font-size:.86rem}
+.advisor-insights-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.advisor-insights-head strong{font-size:.99rem}.advisor-insights-head span{font-size:.69rem;color:#416d5f}
+.advisor-insights .advisor-insight{padding:5px 0}.advisor-insights .advisor-insight b{color:#184d44}
+.game-advisor-dialog .advisor-insights p{margin:3px 0 0;line-height:1.4;color:#284d48;font-size:.83rem}
+.advisor-insights details{border-top:1px solid #b9d1ba;margin-top:6px;padding-top:6px}.advisor-insights summary{cursor:pointer;font-weight:700;color:#245447}
+@media(max-width:760px){.advisor-insights{margin-left:0;padding:9px}}
