@@ -121,18 +121,27 @@ function ResetControl({client,profile,onReload}:{client:SupabaseClient;profile:P
 }
 function WaitingRoom({client,profile,onLogout,onReload,logoutBusy,logoutError}:{client:SupabaseClient;profile:Profile;onLogout:()=>void;onReload:()=>void;logoutBusy:boolean;logoutError:string}) {
   const admin=profile.membership.role==="admin";
-  const company=admin?null:profile.companies[0];
-  return <div className="tt-room">
-    <section className={admin||!company?.name?"tt-room-top":"tt-room-top tt-room-compact"}>
-      {(admin||!company?.name)&&<div><p className="eyebrow">{admin?"ADMINISTRATOR":"TEAM ACCOUNT"}</p><h1>{admin?"Competition control":company?.name??"Company registration"}</h1><p>{profile.competition.name} · {profile.competition.status.replaceAll("_"," ")}</p></div>}
+  const company=admin?null:profile.companies.find(c=>c.id===profile.membership.company_id);
+  const immersive=!admin&&!!company?.name;
+  const accountControls=immersive?<details className="game-account"><summary>Account</summary>
+    <div className="game-account-menu">
+      <p className="game-account-session">{profile.competition.name}</p>
       <div className="tt-actions"><button className="tt-secondary" type="button" onClick={onReload} disabled={logoutBusy}>Refresh access</button><button className="tt-secondary" type="button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy?"Signing out…":"Sign out"}</button></div>
-    </section>
-    {logoutError && <p role="alert" className="tt-error">{logoutError}</p>}
+      {logoutError&&<p role="alert" className="tt-error">{logoutError}</p>}
+      <PermissionCheck client={client} profile={profile}/>
+    </div>
+  </details>:null;
+  return <div className={immersive?"tt-room tt-room-game":"tt-room"}>
+    {!immersive&&<section className="tt-room-top">
+      <div><p className="eyebrow">{admin?"ADMINISTRATOR":"TEAM ACCOUNT"}</p><h1>{admin?"Competition control":company?.name??"Company registration"}</h1><p>{profile.competition.name} · {profile.competition.status.replaceAll("_"," ")}</p></div>
+      <div className="tt-actions"><button className="tt-secondary" type="button" onClick={onReload} disabled={logoutBusy}>Refresh access</button><button className="tt-secondary" type="button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy?"Signing out…":"Sign out"}</button></div>
+    </section>}
+    {!immersive&&logoutError && <p role="alert" className="tt-error">{logoutError}</p>}
     {!admin && company?.name===null && profile.competition.status==="waiting" &&
       <CompanyRegistration client={client} profile={profile} onReload={onReload}/>}
     <ResetControl client={client} profile={profile} onReload={onReload}/>
-    <EnginePanel key={profile.competition.id} client={client} profile={profile}/>
-    {(admin || company?.name!==null) && <PermissionCheck client={client} profile={profile}/>}
+    <EnginePanel key={profile.competition.id} client={client} profile={profile} accountControls={accountControls}/>
+    {admin&&<PermissionCheck client={client} profile={profile}/>}
   </div>;
 }
 function AccountApp({client}:{client:SupabaseClient}) {
