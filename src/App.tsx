@@ -7,6 +7,7 @@ import type { PermissionReport } from "./auth/api";
 import { canOpen, formatMoney, parseRoute, routeFor, usernameToEmail } from "./auth/model";
 import type { Profile } from "./auth/model";
 import "./auth/auth.css";
+import { EnginePanel } from "./engine/EnginePanel";
 
 type Access =
   | { userId: string; state: "loading" }
@@ -14,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 4.1 · ACCOUNT SETUP</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 5 · SIMULATION ENGINE</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
@@ -130,9 +131,10 @@ function WaitingRoom({client,profile,onLogout,onReload,logoutBusy,logoutError}:{
     {!admin && company?.name===null && profile.competition.status==="waiting" &&
       <CompanyRegistration client={client} profile={profile} onReload={onReload}/>}
     <ResetControl client={client} profile={profile} onReload={onReload}/>
-    <section className="tt-wait"><strong>Waiting for the game engine</strong><span>Authentication is active. Production, time and market controls arrive in later modules.</span></section>
-    {admin ? <section className="tt-panel"><h2>Authorized company roster</h2><p>{profile.companies.filter(c=>c.name!==null).length}/{profile.companies.length} company names registered.</p><div className="tt-table"><table><thead><tr><th>Slot</th><th>Company</th><th>Cash</th><th>Level</th></tr></thead><tbody>{profile.companies.map(c=><tr key={c.id}><td>{c.slot}</td><td>{c.name??"Not registered"}</td><td>{formatMoney(c.cash_paise)}</td><td>{c.level}</td></tr>)}</tbody></table></div></section> :
-      company && <><div className="tt-stat-grid"><article><span>Available cash</span><strong>{formatMoney(company.cash_paise)}</strong></article><article><span>Company level</span><strong>{company.level}</strong></article><article><span>Employees</span><strong>{profile.workforce.reduce((n,w)=>n+w.employee_count,0)}</strong></article></div><section className="tt-panel"><h2>Your workforce</h2>{profile.workforce.map(w=><div className="tt-check" key={w.department}><span>{w.department}</span><strong>{w.employee_count}</strong></div>)}</section></>}
+    <EnginePanel key={profile.competition.id} client={client} profile={profile}/>
+    {profile.competition.status==="waiting"&&<section className="tt-wait"><strong>Waiting for business controls</strong><span>The server engine is available after SQL verification. Team actions arrive in Module 6.</span></section>}
+    {profile.competition.status==="waiting" && (admin ? <section className="tt-panel"><h2>Authorized company roster</h2><p>{profile.companies.filter(c=>c.name!==null).length}/{profile.companies.length} company names registered.</p><div className="tt-table"><table><thead><tr><th>Slot</th><th>Company</th><th>Cash</th><th>Level</th></tr></thead><tbody>{profile.companies.map(c=><tr key={c.id}><td>{c.slot}</td><td>{c.name??"Not registered"}</td><td>{formatMoney(c.cash_paise)}</td><td>{c.level}</td></tr>)}</tbody></table></div></section> :
+      company && <><div className="tt-stat-grid"><article><span>Available cash</span><strong>{formatMoney(company.cash_paise)}</strong></article><article><span>Company level</span><strong>{company.level}</strong></article><article><span>Employees</span><strong>{profile.workforce.reduce((n,w)=>n+w.employee_count,0)}</strong></article></div><section className="tt-panel"><h2>Your workforce</h2>{profile.workforce.map(w=><div className="tt-check" key={w.department}><span>{w.department}</span><strong>{w.employee_count}</strong></div>)}</section></>)}
     {(admin || company?.name!==null) && <PermissionCheck client={client} profile={profile}/>}
   </div>;
 }
