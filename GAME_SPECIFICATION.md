@@ -30,3 +30,6 @@ Money is integer paise in the database, INR display only.
 | Corporation 3 | 30 | 4 | 1000 | 500000 | 300 |
 
 Starting satisfaction 70. Provisional prior figures: salary ₹2500/employee/month, hiring ₹5000, operating cost ₹20k/35k/50k per simulated month. Final cost and upgrade formulas, affordability, loan repayment accounting, valuation/normalization, event effects, exact satisfaction/efficiency and tie-breaks require balancing and approval in the appropriate modules. No financial rules may be silently changed. Seed tables mirror Module 2 frontend reference numbers; future backend is authoritative. Keep configuration fixed during an active competition.
+
+## Approved account and competition reset revision
+15 fixed team usernames team01–team15 and one admin. Organizer issues unique passwords, no public signup or user-created credentials. Teams provide only their company name on each new session, once while waiting (unique, 2–40 characters). Admin starts only when all 15 are named. Admin-controlled reset after results are explicitly published, not automatic timed reset: preserve archived results, create fresh unnamed company state with retained user accounts and slots, wait again for registration. No deletion of historic results or companies; no automatic start.
