@@ -8,6 +8,7 @@ import type { EngineSnapshot } from "./model";
 import "./engine.css";
 import { RehearsalControl } from "../business/BusinessPanel";
 import { GameShell } from "../interior/GameShell";
+import { MarketAdmin } from "../market/MarketPanel";
 import { ownCompany } from "../city/model";
 
 
@@ -23,6 +24,8 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
   const owned=snapshot&&!admin?ownCompany(snapshot.companies,profile.membership.company_id):undefined;
   useEffect(()=>{
     let active=true,busy=false;
+    let next:ReturnType<typeof window.setTimeout>|undefined;
+    let period=4000;
     let controller:AbortController|undefined;
     const load=async()=>{
       if(!active||busy)return;
@@ -34,21 +37,23 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
         const {data,error}=await client.rpc("tt_engine_snapshot",{p_session_id:sessionId}).abortSignal(request.signal);
         if(!active)return;
         if(error||!data)throw new Error("Snapshot unavailable");
-        setSnapshot(data as EngineSnapshot);
+        const fresh=data as EngineSnapshot;
+        setSnapshot(fresh);
+        period=fresh.status==="running"||fresh.status==="market_event"||fresh.marketEvent?4000:12000;
         setFailed(false);
         setRefreshing(false);
       }catch{
-        if(active)setFailed(true);
+        if(active){setFailed(true);setRefreshing(false);}
       }finally{
         window.clearTimeout(timeout);
         busy=false;
+        if(active)next=window.setTimeout(()=>void load(),period);
       }
     };
     void load();
-    const timer=window.setInterval(()=>void load(),12000);
-    const focus=()=>void load();
+    const focus=()=>{if(busy)return;if(next!==undefined)window.clearTimeout(next);void load();};
     window.addEventListener("focus",focus);
-    return ()=>{active=false;controller?.abort();window.clearInterval(timer);window.removeEventListener("focus",focus);};
+    return ()=>{active=false;controller?.abort();if(next!==undefined)window.clearTimeout(next);window.removeEventListener("focus",focus);};
   },[client,sessionId,refresh]);
   // Team game and admin dashboard share the same single authoritative snapshot loader.
   if(!admin&&snapshot&&owned)return <GameShell client={client} profile={profile} snapshot={snapshot}
@@ -63,10 +68,11 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
         <div><span>Simulated month</span><strong>{simulatedMonth(snapshot.processedTick)} / 18</strong></div>
         <div><span>Processed ticks</span><strong>{snapshot.processedTick} / 180</strong></div>
       </div>
-      <p className="engine-status"><strong>{snapshot.status.replaceAll("_"," ")}</strong> · Server snapshot, refreshed every 12 seconds.</p>
+      <p className="engine-status"><strong>{snapshot.status.replaceAll("_"," ")}</strong> · Server snapshot · 4s active / 12s idle.</p>
       {lagTicks(snapshot.elapsed,snapshot.processedTick)>1&&<p role="status">The server is processing delayed ticks. Values will update after catch-up.</p>}
       <div className="tt-table"><table><thead><tr><th>Company</th><th>Revenue</th><th>Expenses</th><th>Profit</th><th>Cash</th><th>Unpaid bills</th><th>Satisfaction</th><th>Efficiency</th></tr></thead>
       <tbody>{snapshot.companies.map(c=><tr key={c.id}><td>{c.name??"Team "+c.slot}</td><td>{formatMoney(c.revenue)}</td><td>{formatMoney(c.expenses)}</td><td>{formatMoney(c.profit)}</td><td>{formatMoney(c.cash)}</td><td>{formatMoney(c.arrears)}</td><td>{c.satisfaction}%</td><td>{(c.efficiency/100).toFixed(1)}%</td></tr>)}</tbody></table></div>
+      <MarketAdmin client={client} profile={profile} snapshot={snapshot} blocked={failed||refreshing} onRefresh={reload}/>
       <RehearsalControl client={client} profile={profile} snapshot={snapshot} blocked={failed||refreshing} onRefresh={reload}/>
     </>}
   </section>;

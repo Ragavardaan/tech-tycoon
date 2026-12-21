@@ -11,7 +11,15 @@ export type Level = {level:number;name:string;cost:number;duration:number;employ
 export type BusinessRules = {hireCost:number;salary:number;machineCosts:number[];workstationCosts:number[];equipmentSeconds:number[];loanAmount:number;loanRepayment:number;loanThreshold:number;loanCutoff:number};
 export type ResearchType="manufacturing_optimization"|"product_innovation"|"production_automation";
 export type AdvisorOffer={id:string;product:string;kind:"marketing"|"research";researchType:ResearchType|null;cost:number;offered:number;expires:number};
+export type MarketOption={choice:number;label:string;description:string};
+export type MarketTemplate={id:string;title:string;description:string;used:boolean;options:MarketOption[]};
+export type MarketEvent={id:string;title:string;description:string;start:number;deadline:number;options:MarketOption[];submittedChoice:number|null};
+export type MarketResult={id:string;title:string;choice:number;timedOut:boolean;label:string;resolved:number;outcome:{appliedChoice:number;fallback:boolean;cashDelta:number;profitDelta:number;satisfactionDelta:number}};
 export type EngineSnapshot = {
+  marketEvent?:MarketEvent|null;
+  marketResult?:MarketResult|null;
+  marketTemplates?:MarketTemplate[];
+  marketSubmitted?:number;
   advisorOffer?:AdvisorOffer|null;
   advisorMarketing?:{product:string;start:number;end:number}[];
   advisorResearch?:{product:string;type:ResearchType}[];
