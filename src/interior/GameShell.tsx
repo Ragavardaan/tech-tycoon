@@ -1,4 +1,5 @@
 import { useEffect,useMemo,useRef,useState } from "react";
+import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
@@ -11,16 +12,32 @@ import { interiorData } from "./model";
 import type { ActionSection } from "./model";
 import "./game.css";
 
-type Props={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;company:EngineCompany;failed:boolean;refreshing:boolean;onRefresh:()=>void};
+type Props={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;company:EngineCompany;failed:boolean;refreshing:boolean;onRefresh:()=>void;accountControls?:ReactNode};
 const navItems:{id:ActionSection;label:string;symbol:string}[]=[
   {id:"production",label:"Production",symbol:"⚙"},{id:"sales",label:"Sales",symbol:"▥"},
   {id:"workstations",label:"Operations",symbol:"▦"},{id:"workforce",label:"Workforce",symbol:"♟"},{id:"finance",label:"Finance",symbol:"₹"}
 ];
-export function GameShell({client,profile,snapshot,company,failed,refreshing,onRefresh}:Props){
+export function GameShell({client,profile,snapshot,company,failed,refreshing,onRefresh,accountControls}:Props){
   const [view,setView]=useState<"interior"|"city">("interior");
   const [section,setSection]=useState<ActionSection|null>(null);
   const [motion,setMotion]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const nav=useRef<HTMLElement>(null);
+  const shell=useRef<HTMLElement>(null);
+  const [fullscreen,setFullscreen]=useState(false);
+  const [fullscreenError,setFullscreenError]=useState("");
+  useEffect(()=>{
+    const changed=()=>setFullscreen(document.fullscreenElement===shell.current);
+    document.addEventListener("fullscreenchange",changed);
+    return()=>document.removeEventListener("fullscreenchange",changed);
+  },[]);
+  async function toggleFullscreen(){
+    setFullscreenError("");
+    try{
+      if(document.fullscreenElement===shell.current)await document.exitFullscreen();
+      else if(shell.current?.requestFullscreen&&document.fullscreenEnabled)await shell.current.requestFullscreen();
+      else setFullscreenError("Browser fullscreen is not available. Use your browser's fullscreen command.");
+    }catch{setFullscreenError("Could not enter fullscreen. The game still fills the browser window.");}
+  }
   const closeFrom=useRef<ActionSection|null>(null);
   const data=useMemo(()=>interiorData(company,snapshot),[company,snapshot]);
   const stale=failed||refreshing;
@@ -46,17 +63,12 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   function switchView(){
     setSection(null);setView(v=>v==="city"?"interior":"city");
   }
-  return <section className="game-shell" aria-label="Tech Tycoon company game">
-    <div className="game-world">
-      {view==="city"?<CityPanel company={company} snapshot={snapshot} stale={stale} onEnter={()=>setView("interior")} embedded/>:
-        <InteriorScene data={data} animate={animate} onOpen={open}/>}
-    </div>
+  return <section ref={shell} className="game-shell" aria-label="Tech Tycoon company game">
     <header className="game-hud">
       <div className="game-identity">
         <div className="game-hq-mark" aria-hidden="true">TT</div>
         <div className="game-name"><h1>{company.name??"Your company"}</h1><span>L{company.level} · {level?.name??"Company"}</span></div>
         <div className={"game-state"+(stale?" game-state-warning":"")} role="status"><i/>{failed?"Connection lost":refreshing?"Refreshing":status}</div>
-        <button className="game-mini" type="button" onClick={onRefresh} aria-label="Refresh engine snapshot" disabled={refreshing&&!failed}>↻ <span>Refresh</span></button>
       </div>
       <div className="game-metrics">
         <div className="game-metric game-cash"><span>Available cash</span><strong>{formatMoney(company.cash)}</strong></div>
@@ -64,12 +76,25 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
         <div className="game-metric"><span>Time left</span><strong>{remainingTime(snapshot.elapsed)}</strong></div>
         <div className="game-metric"><span>Month / tick</span><strong>{simulatedMonth(snapshot.processedTick)} / 18 <small>· {snapshot.processedTick}/180</small></strong></div>
       </div>
+      <div className="game-hud-actions">
+        <button className="game-mini" type="button" onClick={onRefresh} aria-label="Refresh engine snapshot" title="Refresh engine" disabled={refreshing&&!failed}>↻ <span>Refresh</span></button>
+        <button className="game-mini" type="button" onClick={()=>void toggleFullscreen()} aria-pressed={fullscreen} aria-label={fullscreen?"Exit fullscreen":"Enter fullscreen"} title={fullscreen?"Exit fullscreen":"Enter fullscreen"}>{fullscreen?"↙":"⛶"} <span>{fullscreen?"Exit full screen":"Full screen"}</span></button>
+        {accountControls}
+      </div>
     </header>
+    <div className="game-workspace">
+      <div className="game-world">
+        {view==="city"?<CityPanel company={company} snapshot={snapshot} stale={stale} onEnter={()=>setView("interior")} embedded/>:
+          <InteriorScene data={data} animate={animate} onOpen={open}/>}
+      </div>
     <div className="game-world-top">
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
       {view==="interior"&&<button type="button" className="game-mini" aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{motion?"Pause motion":"Animate"}</button>}
     </div>
     {(failed||lag>1)&&<div role="status" className="game-warning">{failed?"Server connection unavailable. Showing last confirmed snapshot.":"Delayed simulation ticks; server is catching up."}</div>}
+    {fullscreenError&&<div className="game-fullscreen-notice" role="status">{fullscreenError}<button type="button" className="game-mini" onClick={()=>setFullscreenError("")}>Dismiss</button></div>}
+    <BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked} onRefresh={onRefresh} section={section} onClose={close}/>
+    </div>
     <footer className="game-bottom">
       <div className="game-indicators">
         <span>Employees <b>{staff}/{data.employeeLimit}</b></span>
@@ -85,6 +110,5 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
           <span className="game-nav-icon" aria-hidden="true">{view==="city"?"⌂":"▧"}</span><span>{view==="city"?"Enter HQ":"City map"}</span></button>
       </nav>
     </footer>
-    <BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked} onRefresh={onRefresh} section={section} onClose={close}/>
   </section>;
 }

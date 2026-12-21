@@ -38,8 +38,8 @@ export function interiorData(c:EngineCompany,s:EngineSnapshot):InteriorData{
 // Shared projection for rendered furniture, room labels and pointer floor hit tests.
 export function isoInterior(x:number,y:number,z=0):Point{return {x:(x-y)*40,y:(x+y)*20-z};}
 export function interiorFit(w:number,h:number){
-  const scale=Math.max(.05,Math.min(w/1040,h/570));
-  return {scale,x:w/2-60*scale,y:h/2-182*scale};
+  const scale=Math.max(.05,Math.min(w/980,h/530));
+  return {scale,x:w/2-60*scale,y:h/2-200*scale};
 }
 export function toScreen(p:Point,w:number,h:number):Point{
   const a=interiorFit(w,h);return {x:a.x+p.x*a.scale,y:a.y+p.y*a.scale};
