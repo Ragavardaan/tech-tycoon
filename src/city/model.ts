@@ -27,14 +27,15 @@ export function iso(x:number,y:number,z=0):Point{return {x:(x-y)*36,y:(x+y)*18-z
 export function unproject(p:Point):Point{return {x:(p.y/18+p.x/36)/2,y:(p.y/18-p.x/36)/2};}
 export type Camera={zoom:number;x:number;y:number};
 export const DEFAULT_CAMERA:Camera={zoom:1,x:0,y:0};
-export function scaleFor(w:number,h:number){return Math.max(.1,Math.min(w/1360,h/740));}
+export const CITY_CENTER_Y=308;
+export function scaleFor(w:number,h:number){return Math.max(.1,Math.min(w/1290,h/690));}
 export function screen(p:Point,c:Camera,w:number,h:number):Point {
   const s=scaleFor(w,h)*c.zoom;
-  return {x:w/2+c.x+p.x*s,y:h/2+c.y+(p.y-270)*s};
+  return {x:w/2+c.x+p.x*s,y:h/2+c.y+(p.y-CITY_CENTER_Y)*s};
 }
 export function world(p:Point,c:Camera,w:number,h:number):Point{
   const s=scaleFor(w,h)*c.zoom;
-  return {x:(p.x-w/2-c.x)/s,y:(p.y-h/2-c.y)/s+270};
+  return {x:(p.x-w/2-c.x)/s,y:(p.y-h/2-c.y)/s+CITY_CENTER_Y};
 }
 export function clampCamera(c:Camera,w:number,h:number):Camera{
   return {zoom:Math.min(3,Math.max(.8,c.zoom)),x:Math.min(w*.95,Math.max(-w*.95,c.x)),y:Math.min(h*.95,Math.max(-h*.95,c.y))};

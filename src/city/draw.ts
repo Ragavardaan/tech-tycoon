@@ -1,4 +1,4 @@
-import { cityLots, iso, HEADQUARTERS_HEIGHT, OWN_LOT, scaleFor } from "./model";
+import { cityLots, iso, HEADQUARTERS_HEIGHT, OWN_LOT, scaleFor, CITY_CENTER_Y } from "./model";
 import type { Camera, Level, Lot, Point } from "./model";
 type G=CanvasRenderingContext2D;
 const lots=cityLots();
@@ -148,7 +148,7 @@ export function drawCity(g:G,w:number,h:number,dpr:number,camera:Camera,level:Le
   const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#e0ede6");bg.addColorStop(1,"#a0c2c0");
   g.fillStyle=bg;g.fillRect(0,0,w,h);
   const s=scaleFor(w,h)*camera.zoom;
-  g.translate(w/2+camera.x,h/2+camera.y-270*s);g.scale(s,s);
+  g.translate(w/2+camera.x,h/2+camera.y-CITY_CENTER_Y*s);g.scale(s,s);
   tile(g,.6,.6,17,17,-22,"#315c5c29");
   drawTerrain(g);
   const drawables=[...lots.map(l=>({depth:l.x+l.y+3,draw:()=>lotBuilding(g,l,level)})),

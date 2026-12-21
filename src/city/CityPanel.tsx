@@ -18,6 +18,7 @@ export function CityPanel({company,snapshot,stale,onEnter,embedded=false}:Props)
   const drag=useRef<{id:number;start:Point;camera:Camera;moved:boolean}|null>(null);
   const [available,setAvailable]=useState(true);
   const [zoom,setZoom]=useState(100);
+  const initialized=useRef(false);
   const [dragging,setDragging]=useState(false);
   const [motion,setMotion]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const level=levelOf(company.level);
@@ -53,6 +54,10 @@ export function CityPanel({company,snapshot,stale,onEnter,embedded=false}:Props)
       if(w<=0||h<=0)return;
       const dpr=Math.min(window.devicePixelRatio||1,1.5);
       size.current={w,h,dpr};
+      if(!initialized.current){
+        initialized.current=true;
+        if(embedded&&w>=850){camera.current={...DEFAULT_CAMERA,zoom:1.3};setZoom(130);}
+      }
       element.width=Math.round(w*dpr);element.height=Math.round(h*dpr);
       camera.current=clampCamera(camera.current,w,h);
       render();
