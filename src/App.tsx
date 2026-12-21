@@ -15,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 6 · BUSINESS ACTIONS</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 7 · INTERACTIVE CITY</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
