@@ -63,17 +63,72 @@ function floor(g:G,data:InteriorData){
   // Decorative level plaque on the facility floor; no extra state.
   text(g,iso(5.9,9.5,2),"HQ • L"+data.level,"#41665f",13);
 }
-function worker(g:G,x:number,y:number,shirt:string,t:number,phase:number){
-  const step=Math.sin(t*2+phase)*1.5;
+// Small original, block-built toy people drawn with the same isometric geometry as the factory.
+// All roles reuse this renderer; no downloaded character meshes, sprites or simulation state.
+type WorkerRole="sales"|"operations"|"production"|"advisor";
+const uniforms:Record<WorkerRole,{shirt:string[];pants:string[];badge:string}>={
+  sales:{shirt:["#a0e4cf","#51a89b","#347f79"],pants:["#637d85","#3b5866","#293f50"],badge:"#f6e7ad"},
+  operations:{shirt:["#b5d0ed","#648ab8","#436b9a"],pants:["#6d7e92","#42566b","#2d4256"],badge:"#ecf5ee"},
+  production:{shirt:["#ffe2a3","#d59c54","#b17a42"],pants:["#637b8a","#425b70","#304658"],badge:"#fff1d5"},
+  advisor:{shirt:["#ad9add","#7655aa","#533e81"],pants:["#5e7890","#3a5165","#293c51"],badge:"#ffda8c"}
+};
+const workerSkin=[
+  ["#f8d7b4","#dfaa82","#c58a65"],
+  ["#e8b98c","#c48a5e","#a96e49"],
+  ["#c8936d","#a36b4e","#85513d"],
+  ["#f6c8a0","#d69c79","#b98160"]
+];
+const workerHair=[
+  ["#765349","#4b3532","#302325"],
+  ["#514843","#302d2b","#201f22"],
+  ["#a37249","#705030","#513821"]
+];
+const workerShoes=["#526371","#334756","#283844"];
+const hardhat=["#ffe299","#efbf58","#ca9240"];
+function worker(g:G,x:number,y:number,role:WorkerRole,t:number,phase:number){
+  const u=uniforms[role];
+  const skin=workerSkin[phase%workerSkin.length];
+  const hair=workerHair[phase%workerHair.length];
+  // The idle sway only moves the arms; boots stay planted and the body remains aligned.
+  const sway=Math.sin(t*2+phase)*1.4;
   const p=iso(x,y,0);
-  oval(g,{x:p.x+2,y:p.y+2},8,3,"#31444d33");
-  line(g,iso(x-.045,y,1),iso(x,y,10),"#374c59",3);
-  line(g,iso(x+.065,y,1),iso(x+.02,y,10),"#374c59",3);
-  const body=iso(x,y,13+step);
-  rounded(g,body.x-5,body.y-6,10,13,shirt);
-  const head=iso(x,y,25+step);
-  oval(g,head,5.5,6,"#e2b794");
-  oval(g,{x:head.x,y:head.y-3},5.6,3.5,"#4f403c");
+  oval(g,{x:p.x+2,y:p.y+2},12,4,"#31444d35");
+  // Paired block legs, wider boots, boxy torso and articulated rectangular sleeves.
+  const legY=y-.09;
+  prism(g,x-.155,legY+.025,.135,.19,3.2,workerShoes);
+  prism(g,x+.02,legY+.025,.135,.19,3.2,workerShoes);
+  prism(g,x-.145,legY,.125,.17,10.5,u.pants,3);
+  prism(g,x+.02,legY,.125,.17,10.5,u.pants,3);
+  prism(g,x-.27,y-.085,.10,.17,11.2,u.shirt,14.8+sway);
+  prism(g,x-.27,y-.085,.10,.17,3.6,skin,11.2+sway);
+  prism(g,x-.16,y-.12,.32,.24,12.8,u.shirt,13.5);
+  prism(g,x+.17,y-.085,.10,.17,11.2,u.shirt,14.8-sway);
+  prism(g,x+.17,y-.085,.10,.17,3.6,skin,11.2-sway);
+  // Neck and cubic head with a simple painted face on the visible front plane.
+  prism(g,x-.055,y-.055,.11,.11,2.8,skin,25.8);
+  prism(g,x-.185,y-.15,.37,.30,10.8,skin,28);
+  const faceY=y+.153;
+  for(const ex of [x-.094,x+.073]){
+    line(g,iso(ex,faceY,34.7),iso(ex,faceY,32.8),"#332a30",1.65);
+  }
+  line(g,iso(x-.044,faceY,30.7),iso(x+.045,faceY,30.7),"#844e46",1.2);
+  // Each department has distinct clothing details, and the production crew wears work helmets.
+  if(role==="production"){
+    prism(g,x-.215,y-.18,.43,.36,3.4,hardhat,38);
+    prism(g,x-.235,y+.13,.47,.095,1.4,hardhat,38);
+  }else{
+    prism(g,x-.20,y-.165,.40,.33,3.6,hair,38);
+    if(phase%3===0||role==="advisor")prism(g,x-.20,y+.12,.095,.055,4,hair,35.5);
+  }
+  const frontY=y+.124;
+  // Collar, miniature name badge or high-visibility strip.
+  line(g,iso(x-.09,frontY,24.5),iso(x,frontY,22), "#eff4e9",1.5);
+  line(g,iso(x+.09,frontY,24.5),iso(x,frontY,22), "#eff4e9",1.5);
+  if(role==="production"){
+    line(g,iso(x-.145,frontY,18.7),iso(x+.145,frontY,18.7),u.badge,1.75);
+  } else {
+    line(g,iso(x+.07,frontY,21.4),iso(x+.133,frontY,21.4),u.badge,2.4);
+  }
 }
 function plant(g:G,x:number,y:number){
   prism(g,x,y,.35,.35,8,gold);
@@ -137,7 +192,7 @@ export function renderInterior(g:G,w:number,h:number,dpr:number,data:InteriorDat
     }
     for(let i=0;i<Math.min(data.staff[department],8);i++){
       const x=.65+(i%4)*1.25,y=baseY+1.3+Math.floor(i/4)*1.75;
-      add(x,y,()=>worker(g,x,y,department==="sales"?"#4e9e91":"#557caa",live?t:0,i));
+      add(x,y,()=>worker(g,x,y,department,live?t:0,i));
     }
   }
   data.machines.forEach((m,i)=>{
@@ -146,7 +201,7 @@ export function renderInterior(g:G,w:number,h:number,dpr:number,data:InteriorDat
   });
   for(let i=0;i<Math.min(data.staff.production,10);i++){
     const x=6.65+(i%5)*1.16,y=2.6+Math.floor(i/5)*2.55;
-    add(x,y,()=>worker(g,x,y,"#bd8a55",live?t:0,i));
+    add(x,y,()=>worker(g,x,y,"production",live?t:0,i));
   }
   // Shared production workstation: upgrade changes monitor and cabinet styling.
   add(12.45,5.6,()=>{
@@ -176,7 +231,7 @@ export function renderInterior(g:G,w:number,h:number,dpr:number,data:InteriorDat
   // Advisor is a decorative visitor, never a paid employee or a simulation entity.
   const advisor=ADVISOR_POSITION;
   add(advisor.x,advisor.y,()=>{oval(g,iso(advisor.x,advisor.y,1),12,6,"#e7b64a88");
-    worker(g,advisor.x,advisor.y,"#7655aa",live?t:0,2);});
+    worker(g,advisor.x,advisor.y,"advisor",live?t:0,2);});
   items.sort((a,b)=>a.depth-b.depth).forEach(i=>i.draw());
   g.setTransform(dpr,0,0,dpr,0,0);
 }
