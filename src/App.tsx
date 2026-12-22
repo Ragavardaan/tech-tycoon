@@ -15,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 11 · SYNCHRONIZATION</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 12 · COMPETITION CONTROLS</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
@@ -27,7 +27,7 @@ function Login({client}: {client:SupabaseClient}) {
     e.preventDefault();
     if (busy) return;
     const email=usernameToEmail(username);
-    if (!email) {setError("Enter your issued username (team01–team15 or admin).");return;}
+    if (!email) {setError("Enter your issued username (team01–team17 or admin).");return;}
     setBusy(true); setError("");
     try {
       const {error: signInError}=await client.auth.signInWithPassword({email,password});
@@ -38,7 +38,7 @@ function Login({client}: {client:SupabaseClient}) {
     } finally {setBusy(false);}
   }
   return <section className="tt-login-layout">
-    <div className="tt-intro"><p className="eyebrow">MICROSOFT CAMPUS CLUB</p><h1>Build your<br/>next <span>empire.</span></h1><p>Run your technology company, respond to market changes and compete for the top spot.</p><div className="tt-brief"><span><strong>15</strong> companies</span><span><strong>90</strong> minutes</span><span><strong>₹10L</strong> initial capital</span></div></div>
+    <div className="tt-intro"><p className="eyebrow">MICROSOFT CAMPUS CLUB</p><h1>Build your<br/>next <span>empire.</span></h1><p>Run your technology company, respond to market changes and compete for the top spot.</p><div className="tt-brief"><span><strong>15–17</strong> companies</span><span><strong>90</strong> default minutes</span><span><strong>₹10L</strong> initial capital</span></div></div>
     <form onSubmit={submit} className="tt-login-card">
       <h2>Sign in</h2><p>Use the account issued by your event organizer.</p>
       <label htmlFor="tt-username">Username</label>
@@ -108,12 +108,12 @@ function ResetControl({client,profile,onReload}:{client:SupabaseClient;profile:P
     setBusy(true);setError("");
     try {
       const result=await client.rpc("tt_reset_competition",{p_session_id:profile.competition.id});
-      if(result.error) setError("Reset could not complete. Confirm results are published, all 15 results exist and no market event is open.");
+      if(result.error) setError("Reset could not complete. Confirm results are published, all assigned-team results exist and no market event is open.");
       else onReload();
     }catch{setError("Connection problem. Refresh access before retrying.");}
     finally{setBusy(false);}
   }
-  return <section className="tt-panel"><h2>Prepare next competition</h2><p>Keep published results. All 15 teams will receive fresh unnamed companies with initial resources.</p>
+  return <section className="tt-panel"><h2>Prepare next competition</h2><p>Keep published results. All assigned teams will receive fresh unnamed companies with initial resources.</p>
     {!confirm?<button className="tt-secondary" type="button" onClick={()=>setConfirm(true)}>Reset game</button>:
       <div className="tt-actions"><button className="tt-secondary" type="button" disabled={busy} onClick={()=>setConfirm(false)}>Cancel</button><button className="tt-secondary" type="button" disabled={busy} onClick={()=>void reset()}>{busy?"Preparing…":"Confirm reset"}</button></div>}
     {error&&<p className="tt-error" role="alert">{error}</p>}
