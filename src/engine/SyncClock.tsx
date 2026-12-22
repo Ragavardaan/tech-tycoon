@@ -1,6 +1,6 @@
 import { useEffect,useState } from "react";
 import type { EngineSnapshot } from "./model";
-import { remainingTime } from "./model";
+import { remainingTime,gameDuration } from "./model";
 import { displayElapsed } from "./sync";
 export function useDisplayElapsed(snapshot:EngineSnapshot,stale:boolean){
   const [,setElapsed]=useState(()=>displayElapsed(snapshot,performance.now(),stale));
@@ -15,7 +15,8 @@ export function useDisplayElapsed(snapshot:EngineSnapshot,stale:boolean){
   return displayElapsed(snapshot,performance.now(),stale);
 }
 export function SyncClock({snapshot,stale}:{snapshot:EngineSnapshot;stale:boolean}){
-  return <>{remainingTime(useDisplayElapsed(snapshot,stale))}</>;
+  const elapsed=useDisplayElapsed(snapshot,stale);
+  return <>{snapshot.status==="finished"||snapshot.status==="results_published"?"00:00":remainingTime(elapsed,gameDuration(snapshot))}</>;
 }
 export function MarketSeconds({snapshot,deadline,stale}:{snapshot:EngineSnapshot;deadline:number;stale:boolean}){
   return <>{Math.max(0,deadline-useDisplayElapsed(snapshot,stale))}</>;

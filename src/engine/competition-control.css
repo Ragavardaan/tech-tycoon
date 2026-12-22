@@ -1,0 +1,11 @@
+.competition-control{border:1px solid #46736e;background:#102f3b;border-radius:14px;padding:18px;display:grid;gap:12px;margin:16px 0}
+.competition-control header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.competition-control h3,.competition-control h4,.competition-control p{margin:0}
+.competition-control header p{color:#b8dcd2;margin-top:4px}
+.competition-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.competition-settings article{display:grid;align-content:start;gap:10px;padding:14px;border:1px solid #42656e;border-radius:10px;background:#173b46}
+.competition-settings label{display:grid;gap:6px}
+.competition-settings select{width:100%;padding:10px;background:#11323d;color:#ecfbf5;border:1px solid #68978e;border-radius:8px;font:inherit}
+.competition-control .biz-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.competition-control .biz-buttons button{flex:1 1 160px}
+.competition-control .competition-finish{border-color:#d6a06b;color:#ffdbac}

@@ -18,6 +18,8 @@ export type MarketResult={id:string;title:string;choice:number;timedOut:boolean;
 export type EngineSnapshot = {
   /** Monotonic browser receipt anchor; never sent to the database. */
   receivedAt?:number;
+  /** Configured active game seconds, supplied by schema 10. */
+  durationSeconds?:number;
   marketEvent?:MarketEvent|null;
   marketResult?:MarketResult|null;
   marketTemplates?:MarketTemplate[];
@@ -40,13 +42,15 @@ export type EngineSnapshot = {
   levels?: Level[];
   rules?:BusinessRules;
 };
-export function remainingTime(elapsed:number):string {
-  const seconds=5400-Math.min(5400,Math.max(0,Math.floor(elapsed)));
+export function remainingTime(elapsed:number,duration=5400):string {
+  const seconds=duration-Math.min(duration,Math.max(0,Math.floor(elapsed)));
   return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
 }
-export function simulatedMonth(processedTick:number):number {
-  return Math.min(18, Math.max(1,Math.floor(processedTick/10)+1));
+export function simulatedMonth(processedTick:number,duration=5400):number {
+  return Math.min(duration/300, Math.max(1,Math.floor(processedTick/10)+1));
 }
-export function lagTicks(elapsed:number,processedTick:number):number {
-  return Math.max(0,Math.floor(Math.min(5400,Math.max(0,elapsed))/30)-processedTick);
+export function lagTicks(elapsed:number,processedTick:number,duration=5400):number {
+  return Math.max(0,Math.floor(Math.min(duration,Math.max(0,elapsed))/30)-processedTick);
 }
+
+export function gameDuration(snapshot:Pick<EngineSnapshot,"durationSeconds">){return snapshot.durationSeconds??5400;}

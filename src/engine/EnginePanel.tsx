@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
-import { lagTicks, simulatedMonth } from "./model";
+import { lagTicks, simulatedMonth, gameDuration } from "./model";
 import type { EngineSnapshot } from "./model";
 import "./engine.css";
-import { RehearsalControl } from "../business/BusinessPanel";
+import { CompetitionControl } from "./CompetitionControl";
 import { GameShell } from "../interior/GameShell";
 import { isMarketEvent,recoverMarketEvent } from "../market/marketData";
 import { MarketAdmin } from "../market/MarketPanel";
@@ -97,16 +97,16 @@ export function EnginePanel({client,profile,accountControls}:{client:SupabaseCli
     {!snapshot ? <p role="status">{failed?"Waiting for a valid server response…":"Connecting to engine…"}</p> : !admin ? <p role="status">Company snapshot unavailable. Refresh access.</p> : <>
       <div className="engine-stats">
         <div><span>Time remaining</span><strong><SyncClock snapshot={snapshot} stale={failed||refreshing}/></strong></div>
-        <div><span>Simulated month</span><strong>{simulatedMonth(snapshot.processedTick)} / 18</strong></div>
-        <div><span>Processed ticks</span><strong>{snapshot.processedTick} / 180</strong></div>
+        <div><span>Simulated month</span><strong>{simulatedMonth(snapshot.processedTick,gameDuration(snapshot))} / {gameDuration(snapshot)/300}</strong></div>
+        <div><span>Processed ticks</span><strong>{snapshot.processedTick} / {gameDuration(snapshot)/30}</strong></div>
       </div>
-      <p className="engine-status"><strong>{snapshot.status.replaceAll("_"," ")}</strong> · Module 11 · Conditional sync · 4s active / 8s idle / 12s hidden.</p>
+      <p className="engine-status"><strong>{snapshot.status.replaceAll("_"," ")}</strong> · Module 12 · Conditional sync · 4s active / 8s idle / 12s hidden.</p>
       <p className="engine-status">This tab: {stats.full} full / {stats.light} lightweight responses · {(stats.bytes/1024).toFixed(1)} KiB JSON (excludes headers and other requests).</p>
-      {lagTicks(snapshot.elapsed,snapshot.processedTick)>1&&<p role="status">The server is processing delayed ticks. Values will update after catch-up.</p>}
-      <div className="tt-table"><table><thead><tr><th>Company</th><th>Revenue</th><th>Expenses</th><th>Profit</th><th>Cash</th><th>Unpaid bills</th><th>Satisfaction</th><th>Efficiency</th></tr></thead>
-      <tbody>{snapshot.companies.map(c=><tr key={c.id}><td>{c.name??"Team "+c.slot}</td><td>{formatMoney(c.revenue)}</td><td>{formatMoney(c.expenses)}</td><td>{formatMoney(c.profit)}</td><td>{formatMoney(c.cash)}</td><td>{formatMoney(c.arrears)}</td><td>{c.satisfaction}%</td><td>{(c.efficiency/100).toFixed(1)}%</td></tr>)}</tbody></table></div>
+      {lagTicks(snapshot.elapsed,snapshot.processedTick,gameDuration(snapshot))>1&&<p role="status">The server is processing delayed ticks. Values will update after catch-up.</p>}
+      <CompetitionControl client={client} profile={profile} snapshot={snapshot} blocked={failed||refreshing} onRefresh={reload}/>
+      <div className="tt-table"><table><thead><tr><th>Slot</th><th>Company</th><th>Registration</th><th>Revenue</th><th>Expenses</th><th>Profit</th><th>Cash</th><th>Unpaid bills</th><th>Satisfaction</th><th>Efficiency</th></tr></thead>
+      <tbody>{snapshot.companies.map(c=><tr key={c.id}><td>{c.slot}</td><td>{c.name??"Team "+c.slot}</td><td>{c.name?"Registered":"Waiting"}</td><td>{formatMoney(c.revenue)}</td><td>{formatMoney(c.expenses)}</td><td>{formatMoney(c.profit)}</td><td>{formatMoney(c.cash)}</td><td>{formatMoney(c.arrears)}</td><td>{c.satisfaction}%</td><td>{(c.efficiency/100).toFixed(1)}%</td></tr>)}</tbody></table></div>
       <MarketAdmin client={client} profile={profile} snapshot={snapshot} blocked={failed||refreshing} onRefresh={reload}/>
-      <RehearsalControl client={client} profile={profile} snapshot={snapshot} blocked={failed||refreshing} onRefresh={reload}/>
     </>}
   </section>;
 }
