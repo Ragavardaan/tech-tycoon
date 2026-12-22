@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
 import type { EngineCompany,EngineSnapshot } from "../engine/model";
-import { lagTicks,simulatedMonth } from "../engine/model";
+import { lagTicks,simulatedMonth,gameDuration } from "../engine/model";
 import { CityPanel } from "../city/CityPanel";
 import { BusinessPanel } from "../business/BusinessPanel";
 import { InteriorScene } from "./InteriorScene";
@@ -48,7 +48,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
   const seenOffer=useRef<string|null>(null);
   const data=useMemo(()=>interiorData(company,snapshot),[company,snapshot]);
   const stale=failed||refreshing;
-  const lag=lagTicks(snapshot.elapsed,snapshot.processedTick);
+  const lag=lagTicks(snapshot.elapsed,snapshot.processedTick,gameDuration(snapshot));
   const blocked=stale||lag>20;
   const event=isMarketEvent(snapshot.marketEvent)?snapshot.marketEvent:null;
   // A missing announcement must not silently leave manual controls looking available.
@@ -99,7 +99,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
         <div className="game-metric game-cash"><span>Available cash</span><strong>{formatMoney(company.cash)}</strong></div>
         <div className="game-metric"><span>Profit</span><strong className={company.profit<0?"game-negative":undefined}>{formatMoney(company.profit)}</strong></div>
         <div className="game-metric"><span>Time left</span><strong><SyncClock snapshot={snapshot} stale={stale}/></strong></div>
-        <div className="game-metric"><span>Month / tick</span><strong>{simulatedMonth(snapshot.processedTick)} / 18 <small>· {snapshot.processedTick}/180</small></strong></div>
+        <div className="game-metric"><span>Month / tick</span><strong>{simulatedMonth(snapshot.processedTick,gameDuration(snapshot))} / {gameDuration(snapshot)/300} <small>· {snapshot.processedTick}/{gameDuration(snapshot)/30}</small></strong></div>
       </div>
       <div className="game-hud-actions">
         <button className="game-mini" type="button" onClick={onRefresh} aria-label="Refresh engine snapshot" title="Refresh engine" disabled={refreshing&&!failed}>↻ <span>Refresh</span></button>
@@ -115,7 +115,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     <div className="game-world-top" inert={marketOpen}>
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
       <div className="game-world-tools">
-      <button type="button" className="game-mini market-shortcut" title="Market situations — Module 11" aria-label={snapshot.marketResult?"Market: review last result":"Market situations"} onClick={()=>{if(snapshot.marketResult)setReceiptView(v=>v+1);else setMarketIdle(v=>!v);}}>⚑ Market</button>
+      <button type="button" className="game-mini market-shortcut" title="Market situations — Module 12" aria-label={snapshot.marketResult?"Market: review last result":"Market situations"} onClick={()=>{if(snapshot.marketResult)setReceiptView(v=>v+1);else setMarketIdle(v=>!v);}}>⚑ Market</button>
       <button ref={advisorButton} type="button" data-panel="advisor" className={"game-mini advisor-shortcut"+(offerAvailable?" advisor-new":"")}
         disabled={marketOpen} aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
         <span aria-hidden="true">✦</span> {offerAvailable?"New advisor offer":"Advisor"}
