@@ -39,3 +39,7 @@ Module 10 patch prepared with schema 8. Await migration, rollback check, GitHub 
 
 ## Module 10 / 11 update
 User confirmed Module 10 market display and submission work, and elected to keep the decision dialog until the shared window ends. Module 11 conditional sync (schema 9), local clock projection, reconnect handling, admin metrics and production capacity explanations prepared. Await schema verification, GitHub CI, Vercel and live multi-team rehearsal. Full 15-team endurance and hosting quota measurements still pending Module 15.
+
+## Module 11 verified / 12 prepared
+Module 11 SQL rollback and GitHub Actions 36/36 pass, multi-team live synchronization, market choice and settlement, pause/resume, reconnect and hard-refresh advisor fix confirmed by user screenshots. Rehearsal archived to 15 unnamed companies, tick 0, waiting.
+Module 12 adds configurable 15–120 min (5-minute steps), 15–17 teams, reserve Auth logins, admin official control and early end, server-side dynamic time limits and snapshot checks. Migration, rollback test, CI tests and rehearsal workflow prepared; awaiting user verification. Module 13 scoring/publishing and full load test remain pending.
