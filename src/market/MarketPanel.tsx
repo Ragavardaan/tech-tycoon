@@ -5,22 +5,11 @@ import { formatMoney } from "../auth/model";
 import type { EngineCompany,EngineSnapshot,MarketEvent,MarketResult } from "../engine/model";
 import "./market.css";
 import { marketHint } from "./marketInsights";
+import { useDisplayElapsed,MarketSeconds } from "../engine/SyncClock";
 
 type Shared={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;onRefresh:()=>void};
-function useCountdown(snapshot:EngineSnapshot,event:MarketEvent){
-  const [remaining,setRemaining]=useState(Math.max(0,event.deadline-snapshot.elapsed));
-  useEffect(()=>{
-    const remainingAtSnapshot=Math.max(0,event.deadline-snapshot.elapsed);
-    const start=performance.now();
-    const update=()=>setRemaining(Math.max(0,remainingAtSnapshot-(snapshot.status==="market_event"?Math.floor((performance.now()-start)/1000):0)));
-    update();
-    const timer=window.setInterval(update,250);
-    return()=>window.clearInterval(timer);
-  },[snapshot,event.deadline]);
-  return remaining;
-}
 export function MarketDecision({client,profile,snapshot,event,company,failed,onRefresh}:Shared&{event:MarketEvent;company:EngineCompany;failed:boolean}){
-  const left=useCountdown(snapshot,event);
+  const left=Math.max(0,event.deadline-useDisplayElapsed(snapshot,failed));
   const [chosen,setChosen]=useState<number|null>(null);
   const [uncertain,setUncertain]=useState<number|null>(null);
   const [confirmed,setConfirmed]=useState<number|null>(null);
@@ -124,7 +113,7 @@ export function MarketAdmin({client,profile,snapshot,blocked,onRefresh}:Shared&{
   }
   return <section className="market-admin">
     <header><h3>Market situations</h3><span>{launched} / {templates.length} used</span></header>
-    {event?<><h4>{event.title}</h4><p>{snapshot.status==="paused"?"Paused":"Decision window open"} · {Math.max(0,event.deadline-snapshot.elapsed)}s remaining · {snapshot.marketSubmitted??0}/15 submitted</p><p>All teams share the deadline. Resolution is automatic; no manual winner selection.</p></>:<>
+    {event?<><h4>{event.title}</h4><p>{snapshot.status==="paused"?"Paused":"Decision window open"} · <MarketSeconds snapshot={snapshot} deadline={event.deadline} stale={blocked}/>s remaining · {snapshot.marketSubmitted??0}/15 submitted</p><p>All teams share the deadline. Resolution is automatic; no manual winner selection.</p></>:<>
       {!snapshot.rehearsal&&<p>Rehearsal only. Official competition controls arrive in Module 12.</p>}
       <label>Choose unused situation<select value={selected} disabled={!canLaunch} onChange={e=>{setSelected(e.target.value);setConfirm(false);setMessage("");}}><option value="">Select a situation</option>{templates.filter(t=>!t.used).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
       {template&&<div className="market-preview"><p>{template.description}</p>{template.options.map(o=><div key={o.choice}><strong>{o.choice}. {o.label}</strong><small>{o.description}</small></div>)}</div>}
