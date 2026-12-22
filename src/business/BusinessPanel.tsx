@@ -59,7 +59,7 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
   if(!lv)return <div className="game-action-error" role="status">Missing company level configuration.</div>;
   const next=levels.find(x=>x.level===c.level+1);
   const staff=snapshot.workforce.reduce((sum,w)=>sum+w.count,0);
-  const disabled=blocked||cmd.busy||!!cmd.pending||snapshot.status!=="running"||snapshot.elapsed>=5400;
+  const disabled=blocked||cmd.busy||!!cmd.pending||snapshot.status!=="running"||snapshot.elapsed>=(snapshot.durationSeconds??5400);
   const pendingCompany=snapshot.upgrades.find(u=>u.kind==="company");
   const productionStaff=snapshot.workforce.find(w=>w.department==="production")?.count??0;
   const lineCapacity=productionCapacity(productionStaff,lv.lines);
@@ -121,24 +121,7 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
       <article className="biz-card"><h2>Emergency loan</h2><p>One loan per company. Borrow when cash is below {money(r.loanThreshold)}; no new loan in the final five minutes.</p>
         {snapshot.loan?<><p>Outstanding: {money(snapshot.loan.outstanding)}</p>{snapshot.loan.outstanding>0?<button className="tt-secondary" disabled={disabled||c.cash<snapshot.loan.outstanding||c.arrears>0}
           onClick={()=>void cmd.send("repay")}>Repay full loan</button>:<p>Repaid — already used</p>}</>:<><p>Receive {money(r.loanAmount)} · Repay {money(r.loanRepayment)}</p>
-          <button className="tt-secondary" disabled={disabled||c.cash>=r.loanThreshold||snapshot.elapsed>=5400-r.loanCutoff} onClick={()=>void cmd.send("borrow")}>Borrow emergency funds</button></>}</article></section>
+          <button className="tt-secondary" disabled={disabled||c.cash>=r.loanThreshold||snapshot.elapsed>=(snapshot.durationSeconds??5400)-r.loanCutoff} onClick={()=>void cmd.send("borrow")}>Borrow emergency funds</button></>}</article></section>
   </div></aside></>;
 }
 
-export function RehearsalControl({client,profile,snapshot,blocked,onRefresh}:{client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;blocked:boolean;onRefresh:()=>void}){
-  const cmd=useCommand(client,profile.competition.id,profile.userId,true,onRefresh);
-  const [confirmed,setConfirmed]=useState(false);
-  const count=snapshot.companies.filter(c=>c.name!==null).length;
-  const disabled=blocked||cmd.busy||!!cmd.pending||!snapshot.rehearsal;
-  return <div className="biz-card biz-rehearsal"><h2>Development rehearsal</h2>
-    <p>{snapshot.rehearsal?"Rehearsal marked — not the official competition.":"Prepare the optional rehearsal in Supabase first. Official game start remains disabled."}</p>
-    <p>Registered: {count}/15 · Scheduler: {snapshot.schedulerActive?"Active":"Inactive"} · {snapshot.status.replaceAll("_"," ")}</p>
-    {snapshot.status==="waiting"&&snapshot.rehearsal&&<label className="biz-confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I am starting a development rehearsal only.</label>}
-    <div className="biz-buttons">
-      {snapshot.status==="waiting"&&<button className="tt-primary" disabled={disabled||!confirmed||count!==15||!snapshot.schedulerActive} onClick={()=>void cmd.send("start")}>Start rehearsal</button>}
-      {(snapshot.status==="running"||snapshot.status==="market_event")&&<button className="tt-secondary" disabled={disabled} onClick={()=>void cmd.send("pause")}>Pause rehearsal</button>}
-      {snapshot.status==="paused"&&<button className="tt-primary" disabled={disabled||!snapshot.schedulerActive} onClick={()=>void cmd.send("resume")}>Resume rehearsal</button>}
-    </div>
-    <Feedback cmd={cmd}/>
-  </div>;
-}

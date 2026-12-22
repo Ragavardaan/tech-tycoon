@@ -7,7 +7,7 @@ export function productionStatus(line:Line,s:EngineSnapshot,c:EngineCompany,leve
   if(!line.enabled)return "No active batch";
   if(s.status==="waiting")return "Waiting for competition start.";
   if(s.status==="paused")return "Competition paused.";
-  if(s.status==="finished"||s.status==="results_published"||s.elapsed>=5400)return "Competition ended.";
+  if(s.status==="finished"||s.status==="results_published"||s.elapsed>=(s.durationSeconds??5400))return "Competition ended.";
   if(s.upgrades?.some(u=>u.kind==="machine"&&u.line===line.line))return "Waiting for machine upgrade to complete.";
   if(c.arrears>0)return "Unpaid operating bills prevent new batches.";
   if(!line.product)return "Select a product and apply settings.";
@@ -30,6 +30,6 @@ export function productionStatus(line:Line,s:EngineSnapshot,c:EngineCompany,leve
   }
   const discounted=s.advisorResearch?.some(x=>x.product===line.product&&x.type==="manufacturing_optimization");
   if(c.cash===0||(!discounted&&c.cash<product.cost))return "Insufficient cash for manufacturing materials.";
-  if(s.elapsed+Math.ceil(product.duration/30)*30>5400)return "Not enough time for a new batch before game end.";
+  if(s.elapsed+Math.ceil(product.duration/30)*30>(s.durationSeconds??5400))return "Not enough time for a new batch before game end.";
   return "Waiting for the next eligible production tick (30s).";
 }

@@ -21,7 +21,7 @@ export function AdvisorPanel({snapshot,company,blocked,disabled,cmd,onClose}:{sn
   const unavailable=blocked||snapshot.advisorOffer===undefined;
   const expression=unavailable||unaffordable||arrears||snapshot.status==="paused"||snapshot.status==="market_event"?"concerned":
     open||active.length>0||completed.length>0?"excited":"friendly";
-  const locked= snapshot.status!=="running"||snapshot.elapsed>=5400;
+  const locked= snapshot.status!=="running"||snapshot.elapsed>=(snapshot.durationSeconds??5400);
   const offerResearch=open?.researchType?research[open.researchType]:null;
   const title=unavailable?"Let's check your connection.":open?"I have a new opportunity!":snapshot.status==="waiting"?
     "Welcome to your company!":snapshot.status==="finished"||snapshot.status==="results_published"?"Well done on completing the competition!":
