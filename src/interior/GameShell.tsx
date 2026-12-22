@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "../auth/model";
 import { formatMoney } from "../auth/model";
 import type { EngineCompany,EngineSnapshot } from "../engine/model";
-import { lagTicks,remainingTime,simulatedMonth } from "../engine/model";
+import { lagTicks,simulatedMonth } from "../engine/model";
 import { CityPanel } from "../city/CityPanel";
 import { BusinessPanel } from "../business/BusinessPanel";
 import { InteriorScene } from "./InteriorScene";
@@ -12,6 +12,7 @@ import { interiorData } from "./model";
 import type { ActionSection } from "./model";
 import "./game.css";
 import { MarketDecision, MarketReceipt, MarketUnavailable, MarketIdle } from "../market/MarketPanel";
+import { SyncClock } from "../engine/SyncClock";
 import { isMarketEvent } from "../market/marketData";
 
 type Props={client:SupabaseClient;profile:Profile;snapshot:EngineSnapshot;company:EngineCompany;failed:boolean;refreshing:boolean;onRefresh:()=>void;accountControls?:ReactNode};
@@ -97,7 +98,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
       <div className="game-metrics">
         <div className="game-metric game-cash"><span>Available cash</span><strong>{formatMoney(company.cash)}</strong></div>
         <div className="game-metric"><span>Profit</span><strong className={company.profit<0?"game-negative":undefined}>{formatMoney(company.profit)}</strong></div>
-        <div className="game-metric"><span>Time left</span><strong>{remainingTime(snapshot.elapsed)}</strong></div>
+        <div className="game-metric"><span>Time left</span><strong><SyncClock snapshot={snapshot} stale={stale}/></strong></div>
         <div className="game-metric"><span>Month / tick</span><strong>{simulatedMonth(snapshot.processedTick)} / 18 <small>· {snapshot.processedTick}/180</small></strong></div>
       </div>
       <div className="game-hud-actions">
@@ -114,7 +115,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     <div className="game-world-top" inert={marketOpen}>
       <span className="game-location">{view==="city"?"Technology district":"Company interior"}</span>
       <div className="game-world-tools">
-      <button type="button" className="game-mini market-shortcut" title="Market situations — Module 10.1" aria-label={snapshot.marketResult?"Market: review last result":"Market situations"} onClick={()=>{if(snapshot.marketResult)setReceiptView(v=>v+1);else setMarketIdle(v=>!v);}}>⚑ Market</button>
+      <button type="button" className="game-mini market-shortcut" title="Market situations — Module 11" aria-label={snapshot.marketResult?"Market: review last result":"Market situations"} onClick={()=>{if(snapshot.marketResult)setReceiptView(v=>v+1);else setMarketIdle(v=>!v);}}>⚑ Market</button>
       <button ref={advisorButton} type="button" data-panel="advisor" className={"game-mini advisor-shortcut"+(offerAvailable?" advisor-new":"")}
         disabled={marketOpen} aria-pressed={section==="advisor"} onClick={()=>section==="advisor"?close():open("advisor")}>
         <span aria-hidden="true">✦</span> {offerAvailable?"New advisor offer":"Advisor"}
@@ -125,7 +126,7 @@ export function GameShell({client,profile,snapshot,company,failed,refreshing,onR
     {(failed||lag>1)&&<div role="status" className="game-warning">{failed?"Server connection unavailable. Showing last confirmed snapshot.":"Delayed simulation ticks; server is catching up."}</div>}
     {fullscreenError&&<div className="game-fullscreen-notice" role="status">{fullscreenError}<button type="button" className="game-mini" onClick={()=>setFullscreenError("")}>Dismiss</button></div>}
     <div style={{display:"contents"}} inert={marketOpen}><BusinessPanel client={client} profile={profile} snapshot={snapshot} blocked={blocked||marketOpen} onRefresh={onRefresh} section={section} onClose={close}/></div>
-    {event?<MarketDecision key={event.id} client={client} profile={profile} snapshot={snapshot} event={event} company={company} failed={failed} onRefresh={onRefresh}/>:
+    {event?<MarketDecision key={event.id} client={client} profile={profile} snapshot={snapshot} event={event} company={company} failed={stale} onRefresh={onRefresh}/>:
       marketOpen?<MarketUnavailable onRefresh={onRefresh} failed={failed}/>:
       snapshot.marketResult?<MarketReceipt key={snapshot.marketResult.id+":"+receiptView} result={snapshot.marketResult}/>:
       marketIdle?<MarketIdle onClose={()=>setMarketIdle(false)}/>:null}
