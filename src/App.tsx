@@ -15,7 +15,7 @@ type Access =
   | { userId: string; state: "denied" | "error"; message: string };
 
 function Header() {
-  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 10 · MARKET SITUATIONS</span></header>;
+  return <header className="tt-header"><span className="tt-logo">TT</span><span>TECH TYCOON <small>GYAN MITRA 2027</small></span><span className="tt-dev">MODULE 11 · SYNCHRONIZATION</span></header>;
 }
 function Login({client}: {client:SupabaseClient}) {
   const [username,setUsername]=useState("");
@@ -212,8 +212,8 @@ function AccountApp({client}:{client:SupabaseClient}) {
     };
     const timer=window.setInterval(()=>void check(),12000);
     const focus=()=>void check();
-    window.addEventListener("focus",focus);
-    return ()=>{active=false;controller.abort();window.clearInterval(timer);window.removeEventListener("focus",focus);};
+    window.addEventListener("focus",focus);window.addEventListener("online",focus);
+    return ()=>{active=false;controller.abort();window.clearInterval(timer);window.removeEventListener("focus",focus);window.removeEventListener("online",focus);};
   },[client,ready]);
   async function logout() {
     if(logoutBusy) return;
