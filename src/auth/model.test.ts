@@ -26,14 +26,14 @@ describe("session selection", () => {
 });
 
 describe("issued usernames", () => {
-  it("maps all 15 fixed names and admin", () => {
-    for (let i=1;i<=15;i++) {
+  it("maps all 17 fixed names and admin", () => {
+    for (let i=1;i<=17;i++) {
       const user="team"+String(i).padStart(2,"0");
       expect(usernameToEmail(user)).toBe(user+"@techtycoon.example");
     }
     expect(usernameToEmail(" ADMIN ")).toBe("admin@techtycoon.example");
   });
   it("rejects email addresses, unauthorized slots and malformed names",()=>{
-    for (const input of ["team00","team16","team1","team01@example.com","anyone","admin2",""]) expect(usernameToEmail(input)).toBeNull();
+    for (const input of ["team00","team18","team1","team01@example.com","anyone","admin2",""]) expect(usernameToEmail(input)).toBeNull();
   });
 });

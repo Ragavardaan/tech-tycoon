@@ -54,5 +54,5 @@ export function formatMoney(paise: number): string {
 export const AUTH_DOMAIN = "techtycoon.example";
 export function usernameToEmail(input: string): string | null {
   const username = input.trim().toLowerCase();
-  return /^(admin|team(?:0[1-9]|1[0-5]))$/.test(username) ? username + "@" + AUTH_DOMAIN : null;
+  return /^(admin|team(?:0[1-9]|1[0-7]))$/.test(username) ? username + "@" + AUTH_DOMAIN : null;
 }

@@ -55,11 +55,12 @@ export async function verifyPermissions(client: SupabaseClient, profile: Profile
     client.from("tt_products").select("id"),
   ]);
   const [companies,members,inventory,workforce,transactions,results,products]=queries;
+  const total=companies.data?.length??0;
   const scoped=(r: {error: unknown;data: {company_id: string}[] | null}, perCompany:number) =>
-    !r.error && r.data?.length===(admin?15*perCompany:perCompany) && (admin || r.data.every(row=>row.company_id===c));
+    !r.error && r.data?.length===(admin?total*perCompany:perCompany) && (admin || r.data.every(row=>row.company_id===c));
   return [
-    {label:admin?"15 authorized companies":"Only my company is readable",passed:!companies.error && companies.data?.length===(admin?15:1) && (admin || companies.data[0].id===c)},
-    {label:admin?"16 authorized account mappings":"Only my account mapping is readable",passed:!members.error && members.data?.length===(admin?16:1) && (admin || members.data[0].user_id===profile.userId)},
+    {label:admin?"15–17 authorized companies":"Only my company is readable",passed:!companies.error && (admin?total>=15&&total<=17:total===1) && (admin || companies.data?.[0]?.id===c)},
+    {label:admin?"Assigned account mappings":"Only my account mapping is readable",passed:!members.error && members.data?.length===(admin?total+1:1) && (admin || members.data[0].user_id===profile.userId)},
     {label:"Inventory visibility",passed:scoped(inventory,5)},
     {label:"Workforce visibility",passed:scoped(workforce,3)},
     {label:"Financial ledger visibility",passed:scoped(transactions,1)},
