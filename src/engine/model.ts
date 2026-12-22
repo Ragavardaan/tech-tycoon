@@ -16,6 +16,8 @@ export type MarketTemplate={id:string;title:string;description:string;used:boole
 export type MarketEvent={id:string;title:string;description:string;start:number;deadline:number;options:MarketOption[];submittedChoice:number|null};
 export type MarketResult={id:string;title:string;choice:number;timedOut:boolean;label:string;resolved:number;outcome:{appliedChoice:number;fallback:boolean;cashDelta:number;profitDelta:number;satisfactionDelta:number}};
 export type EngineSnapshot = {
+  /** Monotonic browser receipt anchor; never sent to the database. */
+  receivedAt?:number;
   marketEvent?:MarketEvent|null;
   marketResult?:MarketResult|null;
   marketTemplates?:MarketTemplate[];
