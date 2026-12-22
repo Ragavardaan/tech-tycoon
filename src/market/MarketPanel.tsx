@@ -96,7 +96,7 @@ export function MarketAdmin({client,profile,snapshot,blocked,onRefresh}:Shared&{
   const template=templates.find(t=>t.id===selected&&!t.used);
   const event=snapshot.marketEvent;
   const launched=templates.filter(t=>t.used).length;
-  const canLaunch=!blocked&&!busy&&snapshot.rehearsal&&snapshot.status==="running"&&!event&&snapshot.elapsed<=5340;
+  const canLaunch=!blocked&&!busy&&snapshot.status==="running"&&!event&&snapshot.elapsed<=(snapshot.durationSeconds??5400)-60;
   async function trigger(){
     if(!canLaunch||!template||!confirm||inFlight.current)return;
     inFlight.current=true;setBusy(true);setMessage("");
@@ -113,11 +113,10 @@ export function MarketAdmin({client,profile,snapshot,blocked,onRefresh}:Shared&{
   }
   return <section className="market-admin">
     <header><h3>Market situations</h3><span>{launched} / {templates.length} used</span></header>
-    {event?<><h4>{event.title}</h4><p>{snapshot.status==="paused"?"Paused":"Decision window open"} · <MarketSeconds snapshot={snapshot} deadline={event.deadline} stale={blocked}/>s remaining · {snapshot.marketSubmitted??0}/15 submitted</p><p>All teams share the deadline. Resolution is automatic; no manual winner selection.</p></>:<>
-      {!snapshot.rehearsal&&<p>Rehearsal only. Official competition controls arrive in Module 12.</p>}
+    {event?<><h4>{event.title}</h4><p>{snapshot.status==="paused"?"Paused":"Decision window open"} · <MarketSeconds snapshot={snapshot} deadline={event.deadline} stale={blocked}/>s remaining · {snapshot.marketSubmitted??0}/{snapshot.companies.length} submitted</p><p>All teams share the deadline. Resolution is automatic; no manual winner selection.</p></>:<>
       <label>Choose unused situation<select value={selected} disabled={!canLaunch} onChange={e=>{setSelected(e.target.value);setConfirm(false);setMessage("");}}><option value="">Select a situation</option>{templates.filter(t=>!t.used).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
       {template&&<div className="market-preview"><p>{template.description}</p>{template.options.map(o=><div key={o.choice}><strong>{o.choice}. {o.label}</strong><small>{o.description}</small></div>)}</div>}
-      {template&&<label className="biz-confirm"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)} disabled={!canLaunch}/>Broadcast to all 15 teams for 60 simulation seconds.</label>}
+      {template&&<label className="biz-confirm"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)} disabled={!canLaunch}/>Broadcast to all {snapshot.companies.length} teams for 60 simulation seconds.</label>}
       <button className="tt-primary" type="button" disabled={!canLaunch||!template||!confirm} onClick={()=>void trigger()}>{busy?"Launching…":"Launch market situation"}</button>
     </>}
     {message&&<p role="status">{message}</p>}
