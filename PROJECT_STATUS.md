@@ -36,3 +36,6 @@ Schema 7 migration, rollback test, optional development rehearsal preparation/ar
 ## Module 9 / Module 10 status update
 User screenshots confirmed Module 9 rollback PASS, CI success, and visual advisor and character/interior-label patches. User confirmed the last layout looks perfect. Real full-team endurance remains pending.
 Module 10 patch prepared with schema 8. Await migration, rollback check, GitHub CI, Vercel, browser rehearsal including timeout/default, private outcomes, scheduled production, pause/resume, advisor coexistence. Official competition start and final scoring still deferred to Modules 12–13. No deployment performed by assistant.
+
+## Module 10 / 11 update
+User confirmed Module 10 market display and submission work, and elected to keep the decision dialog until the shared window ends. Module 11 conditional sync (schema 9), local clock projection, reconnect handling, admin metrics and production capacity explanations prepared. Await schema verification, GitHub CI, Vercel and live multi-team rehearsal. Full 15-team endurance and hosting quota measurements still pending Module 15.
