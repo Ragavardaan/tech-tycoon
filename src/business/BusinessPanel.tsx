@@ -8,6 +8,7 @@ import type { Command } from "./useCommand";
 import "./business.css";
 import type { ActionSection } from "../interior/model";
 import { AdvisorPanel } from "./AdvisorPanel";
+import { productionCapacity,staffForLines,productionStatus } from "./productionStatus";
 import { AdvisorInsights } from "./AdvisorInsights";
 import { ACTION_LABELS } from "../interior/model";
 
@@ -21,9 +22,9 @@ function Feedback({cmd}:{cmd:Command}){
     {cmd.pending&&<div><p>Unconfirmed request: {cmd.pending.action.replaceAll("_"," ")}</p><button className="tt-secondary" disabled={cmd.busy} onClick={cmd.retry}>{cmd.busy?"Sending…":"Retry same request"}</button></div>}
   </div>;
 }
-function LineControls({line,products,level,warehouse,elapsed,costs,seconds,busy,pending,cmd,cash,arrears}:{
+function LineControls({line,products,level,warehouse,elapsed,costs,seconds,busy,pending,cmd,cash,arrears,waitingReason}:{
   line:Line;products:Product[];level:number;warehouse:number;elapsed:number;costs:number[];seconds:number[];
-  busy:boolean;pending:number|undefined;cmd:Command;cash:number;arrears:number;
+  busy:boolean;pending:number|undefined;cmd:Command;cash:number;arrears:number;waitingReason:string;
 }){
   const [product,setProduct]=useState(line.product??products.find(p=>p.unlockLevel<=level)?.id??"");
   const [target,setTarget]=useState(String(line.target));
@@ -31,7 +32,7 @@ function LineControls({line,products,level,warehouse,elapsed,costs,seconds,busy,
   const nextCost=costs[line.machineLevel-1];
   return <article className="biz-card">
     <div className="biz-heading"><h3>Production line {line.line}</h3><span className="biz-chip">{line.enabled?"Enabled":"Stopped"}</span></div>
-    {line.due!==null?<p>In progress: {line.quantity} × {products.find(p=>p.id===line.batchProduct)?.name??line.batchProduct} · {until(line.due,elapsed)} remaining</p>:<p>{line.enabled?"Waiting for production capacity / next tick":"No active batch"}</p>}
+    {line.due!==null?<p>In progress: {line.quantity} × {products.find(p=>p.id===line.batchProduct)?.name??line.batchProduct} · {until(line.due,elapsed)} remaining</p>:<p>{waitingReason}</p>}
     <label>Product<select value={product} disabled={busy} onChange={e=>setProduct(e.target.value)}>{products.map(p=><option key={p.id} value={p.id} disabled={p.unlockLevel>level}>{p.name}{p.unlockLevel>level?" — unlock at L"+p.unlockLevel:""}</option>)}</select></label>
     <label>Stock target<input type="number" min={1} max={warehouse} step={1} value={target} disabled={busy} onChange={e=>setTarget(e.target.value)}/></label>
     <div className="biz-buttons"><button className="tt-primary" disabled={busy||!product||!Number.isInteger(Number(target))||Number(target)<1||Number(target)>warehouse}
@@ -60,6 +61,8 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
   const staff=snapshot.workforce.reduce((sum,w)=>sum+w.count,0);
   const disabled=blocked||cmd.busy||!!cmd.pending||snapshot.status!=="running"||snapshot.elapsed>=5400;
   const pendingCompany=snapshot.upgrades.find(u=>u.kind==="company");
+  const productionStaff=snapshot.workforce.find(w=>w.department==="production")?.count??0;
+  const lineCapacity=productionCapacity(productionStaff,lv.lines);
   const stock=snapshot.inventory.reduce((n,i)=>n+i.quantity,0);
   const reserved=snapshot.lines.reduce((n,l)=>n+(l.quantity??0),0);
   return <>
@@ -76,9 +79,10 @@ export function BusinessPanel({client,profile,snapshot,blocked,onRefresh,section
     <section hidden={section!=="advisor"}>{section==="advisor"&&<><AdvisorInsights snapshot={snapshot} company={c} blocked={blocked}/><AdvisorPanel snapshot={snapshot} company={c} blocked={blocked} disabled={disabled} cmd={cmd} onClose={onClose}/></>}</section>
     <section hidden={section!=="production"}><div className="biz-heading"><h2>Manufacturing</h2><span>{stock+reserved} / {lv.warehouse} warehouse spaces committed</span></div>
     <p>Set a stock target and let production run automatically. Stopping or switching preserves the current batch.</p>
+    <p className="biz-note">Production staffing: {productionStaff} · Supports {lineCapacity}/{lv.lines} unlocked lines concurrently. {lineCapacity<lv.lines?("Add "+Math.max(0,staffForLines(lv.lines)-productionStaff)+" production staff to run all unlocked lines."):"Full workforce capacity."}</p>
     <div className="biz-grid">{snapshot.lines.map(l=><LineControls key={l.line} line={l} products={products} level={c.level} warehouse={lv.warehouse}
       elapsed={snapshot.elapsed} costs={r.machineCosts} seconds={r.equipmentSeconds} busy={disabled} cash={c.cash} arrears={c.arrears}
-      pending={snapshot.upgrades?.find(u=>u.kind==="machine"&&u.line===l.line)?.due} cmd={cmd}/>)}</div></section>
+      waitingReason={productionStatus(l,snapshot,c,lv)} pending={snapshot.upgrades?.find(u=>u.kind==="machine"&&u.line===l.line)?.due} cmd={cmd}/>)}</div></section>
     <section hidden={section!=="sales"}><h2>Products and pricing</h2><div className="biz-grid">{products.map(p=>{
       const i=snapshot.inventory?.find(i=>i.product===p.id);const locked=p.unlockLevel>c.level;
       return <article className="biz-card" key={p.id}><div className="biz-heading"><h3>{p.name}</h3><span className="biz-chip">{locked?"Unlock at L"+p.unlockLevel:"Available"}</span></div>
